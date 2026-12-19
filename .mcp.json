@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "findabis": {
+      "type": "http",
+      "url": "https://findabis.com/api/mcp"
+    }
+  }
+}

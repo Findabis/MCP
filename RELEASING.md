@@ -1,9 +1,9 @@
 # Releasing a new version
 
 The server's version lives in one place, `MCP_SERVER_VERSION` in the app (`src/server/mcp/registry.ts`); the
-handshake, the GET probe and the server card all read it. This repo mirrors it in `server.json`, `plugin.json` and
+handshake, the GET probe and the server card all read it. This repo mirrors it in `server.json`, `plugin.json`, `.claude-plugin/plugin.json` and
 `gemini-extension.json`, and the official MCP Registry lists whichever version was last published. One script and
-one workflow keep the four in step.
+one workflow keep the five in step.
 
 ## Once: give the workflow the namespace key
 
@@ -38,7 +38,7 @@ are what it runs, for doing it by hand.
    ```
 
    It bumps `MCP_SERVER_VERSION` in the app and runs the app's MCP tests, syncs `src/` here, writes the version into
-   the three manifests, insists on a `## X.Y.Z` section in `CHANGELOG.md` (it writes a stub and stops if there is
+   the four manifests, insists on a `## X.Y.Z` section in `CHANGELOG.md` (it writes a stub and stops if there is
    none), then commits `Release vX.Y.Z`, tags `vX.Y.Z` and pushes. `--dry-run` shows the plan and touches nothing.
 
 2. **Deploy the app.** Commit the `registry.ts` bump there and run `pnpm run deploy`. Before or after step 1, either order
@@ -60,7 +60,7 @@ are what it runs, for doing it by hand.
 
 - **Official MCP Registry** — from the workflow. Glama, PulseMCP, mcprush and GitHub's MCP registry import from it
   within hours; nothing to submit.
-- **Gemini CLI extensions and cursor.directory** — read this repo; the manifests carry the version.
+- **Gemini CLI extensions, cursor.directory and the Claude Code plugin** — read this repo; the manifests carry the version.
 - **Claude's connector directory, Smithery, MCPBundles and the rest** — manual submissions, listed with their state
   in the app's `docs/MCP_DISTRIBUTION_PLAN.md`.
 

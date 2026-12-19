@@ -12,7 +12,7 @@ rm -rf src
 mkdir -p src/server/mcp/tools/public src/server/mcp/knowledge src/server/mcp/site src/app/api/mcp \
     "src/app/.well-known/mcp/server.json"
 
-for f in callerIdentity disclaimer guides http instructions limits links prompts publicServer registry serverInfo templates; do
+for f in addressKey callerIdentity connectorRanges disclaimer guides http instructions limits links prompts publicServer registry serverInfo templates; do
     cp "$APP/src/server/mcp/$f.ts" src/server/mcp/
 done
 cp "$APP"/src/server/mcp/tools/public/*.ts src/server/mcp/tools/public/

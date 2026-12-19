@@ -1,0 +1,16 @@
+{
+  "name": "findabis",
+  "version": "0.6.0",
+  "description": "Public directory of UK medical cannabis clinics, pharmacies, products, strains and brands, from the Findabis MCP server. Read-only, no login.",
+  "author": {
+    "name": "Findabis Ltd",
+    "email": "info@findabis.com",
+    "url": "https://findabis.com"
+  },
+  "homepage": "https://findabis.com/mcp",
+  "privacyPolicyUrl": "https://findabis.com/policies/privacy",
+  "icon": ".claude-plugin/icon.png",
+  "repository": "https://github.com/Findabis/MCP",
+  "license": "MIT",
+  "keywords": ["mcp", "healthcare", "uk", "directory", "clinics", "pharmacies", "read-only"]
+}

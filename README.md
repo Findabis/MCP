@@ -57,6 +57,15 @@ That's it. No account, no API key.
 
 ### Claude Code
 
+As a plugin (the server plus the [skills](#agent-skills) below), in Claude Code:
+
+```
+/plugin install findabis --marketplace Findabis/MCP
+```
+
+On an older Claude Code, add the marketplace first: `/plugin marketplace add Findabis/MCP`, then
+`/plugin install findabis@findabis`. Or add the server alone:
+
 ```bash
 claude mcp add --transport http findabis https://findabis.com/api/mcp
 ```

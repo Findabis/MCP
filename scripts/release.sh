@@ -7,7 +7,7 @@
 #   scripts/release.sh --no-push   # commit and tag, but leave the push to you
 #
 # It syncs src/ from the Findabis app (scripts/sync-from-findabis.sh), writes the version into server.json,
-# plugin.json and gemini-extension.json, checks CHANGELOG.md has a "## X.Y.Z" section (it writes a stub and stops
+# plugin.json, .claude-plugin/plugin.json and gemini-extension.json, checks CHANGELOG.md has a "## X.Y.Z" section (it writes a stub and stops
 # if not), commits "Release vX.Y.Z", tags vX.Y.Z and pushes. The tag starts .github/workflows/publish.yml, which
 # waits until findabis.com serves that version, re-publishes the server to the official MCP Registry and creates
 # the GitHub release. Deploy the app before or after running this; the workflow waits up to 30 minutes.
@@ -90,13 +90,13 @@ PY
 fi
 
 if [ "$DRY" = 1 ]; then
-    echo "Would sync src/ from $APP, set $next in server.json, plugin.json and gemini-extension.json,"
+    echo "Would sync src/ from $APP, set $next in server.json, both plugin.json files and gemini-extension.json,"
     echo "commit 'Release v$next', tag v$next and push. Nothing touched."
     exit 0
 fi
 
 scripts/sync-from-findabis.sh "$APP"
-python3 - "$next" server.json plugin.json gemini-extension.json <<'PY'
+python3 - "$next" server.json plugin.json .claude-plugin/plugin.json gemini-extension.json <<'PY'
 import pathlib, re, sys
 version, *files = sys.argv[1:]
 for name in files:

@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           v=$(jq -r .version server.json)
-          for f in plugin.json gemini-extension.json; do
+          for f in plugin.json .claude-plugin/plugin.json gemini-extension.json; do
             fv=$(jq -r .version "$f")
             [ "$fv" = "$v" ] || { echo "::error::$f says $fv but server.json says $v — run scripts/release.sh"; exit 1; }
           done

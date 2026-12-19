@@ -1,0 +1,19 @@
+{
+  "name": "findabis",
+  "owner": {
+    "name": "Findabis Ltd",
+    "email": "info@findabis.com"
+  },
+  "metadata": {
+    "description": "The Findabis plugin for Claude Code: the public Findabis MCP server and its skills."
+  },
+  "plugins": [
+    {
+      "name": "findabis",
+      "source": "./",
+      "description": "Public directory of UK medical cannabis clinics, pharmacies, products, strains and brands, from the Findabis MCP server. Read-only, no login.",
+      "category": "health",
+      "homepage": "https://findabis.com/mcp"
+    }
+  ]
+}

@@ -3,6 +3,20 @@
 Versions match the `version` the server reports in its handshake and on its
 [registry card](https://findabis.com/.well-known/mcp/server.json).
 
+## 0.8.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
+
+- New `find_appointments`: the next free first-consultation times at up to six clinics, by name or nearest to a place,
+  from each clinic page's own diary. Times and type only. Says whether new patients can book directly or the clinic
+  checks them first. Books nothing; booking stays on the clinic's page.
+- New `whats_new`: Findabis pages added or changed in the last 1 to 30 days. Says that a page changed, never what
+  changed.
+- Rate limit: calls from Anthropic's published MCP addresses get 600 a minute per address instead of 60, so the
+  people using Claude's connector no longer share one small allowance. IPv6 callers are counted per /64.
+- `find_clinics` and `find_appointments` follow each clinic page's own rule on taking new patients; `search_directory`
+  leaves out providers that failed a register check or were removed.
+- Claude Code plugin: `/plugin install findabis --marketplace Findabis/MCP` adds the server and the six skills
+  (`.claude-plugin/`, `.mcp.json`).
+
 ## 0.7.0 — 2026-11 (draft: the owner signs the copy before `scripts/release.sh`)
 
 - New `find_suppliers` and `get_supplier`: the cultivators, manufacturers and distributors listed on Findabis — roles,
