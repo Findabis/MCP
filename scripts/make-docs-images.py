@@ -1,5 +1,5 @@
 """Draws the README diagrams for Findabis/MCP as SVG, dark and light, from one palette.
-Run: python3 make_docs_images.py <assets dir>. System font stacks only (GitHub serves SVGs without web fonts)."""
+Run: python3 scripts/make-docs-images.py assets. System font stacks only (GitHub serves SVGs without web fonts)."""
 import sys, pathlib
 
 OUT = pathlib.Path(sys.argv[1])
@@ -164,8 +164,8 @@ def how_it_works(theme):
     nodes = [
         ('you', 'You', 'Ask a question in plain English'),
         ('assistant', 'Your assistant', 'Picks a Findabis tool and calls it'),
-        ('mcp', 'Findabis MCP', 'findabis.com/api/mcp · 23 read-only tools · no login'),
-        ('data', 'Live directory', 'Listings, the travel guide and cited explainers'),
+        ('mcp', 'Findabis MCP', f'findabis.com/api/mcp · {len(TOOLS)} read-only tools · no login'),
+        ('data', 'Live directory', 'Listings, fees, figures, the travel guide and explainers'),
     ]
     xs, y, w, h = [48, 364, 680, 996], 136, 236, 176
     for i, (key, name, text) in enumerate(nodes):
@@ -306,19 +306,28 @@ TOOLS = [
     ('find_provider_articles', '“What does a clinic say about a first consultation?”', 'Articles clinics and pharmacies publish on their own sites, to cite'),
     ('get_provider_article', '“Read me that clinic’s article.”', 'The article as plain text, with the business and the page on its own site'),
     ('compare_providers', '“Which of these three is cheapest in year one?”', 'Two to six clinics or pharmacies side by side, services only'),
+    ('compare_listings', '“How do these two clinics differ?”', 'The comparison page as data: the difference in short, the fact tables and the page to cite — no winner'),
+    ('find_comparisons', '“What is this clinic best set beside?”', 'Listings of the same kind closest in stated facts, each pair with its page — never a ranking'),
+    ('get_clinic_fees', '“Which clinics have a reduced fee for veterans?”', 'Every published fee, years one to three, reduced-fee schemes and recent fee changes'),
+    ('find_appointments', '“When is the next video consultation near Leeds?”', 'Next free times at up to six clinics, and whether new patients book directly — it books nothing'),
     ('search_directory', '“What’s Tilray?”', 'Anything by name, suppliers and creators too: kind, page link, one-line summary'),
     ('get_directory_facts', '“How many clinics are listed, and what’s a typical first fee?”', 'Counts, fee range and median, delivery counts, last-updated dates'),
+    ('get_statistics', '“How many UK clinics are based in each nation?”', 'The statistics page as tables: nations, fee medians, forms, strains, growth — dated and free to cite'),
+    ('whats_new', '“What changed on Findabis this week?”', 'Pages added or changed in the last 1 to 30 days, newest first — that a page changed, not what'),
     ('get_travel_rules', '“Can I take my prescription to Spain?”', 'The checked rule: what to carry, any permit, official sources, date checked'),
     ('explain_topic', '“What’s the law on driving with a prescription?”', 'A cited explainer with its sources and review date — information, never advice'),
+    ('find_guides', '“Is there a tool that writes a records request?”', 'The guide or free tool for a job, with its page — the tools run in your own browser'),
+    ('how_to_join', '“How do I become a creator on Findabis?”', 'Who can apply, the steps, the cost and the page to apply on — it applies for no one'),
 ]
-NEW_TOOLS = {'find_suppliers', 'get_supplier', 'find_creators', 'get_creator', 'get_travel_rules', 'explain_topic'}
+NEW_TOOLS = {'compare_listings', 'find_comparisons', 'get_clinic_fees', 'get_statistics', 'find_guides', 'how_to_join'}
+NEW_IN = '0.9.0'
 
 
 def pick_a_tool(theme):
     t = THEMES[theme]
     rows = (len(TOOLS) + 1) // 2
     h = 120 + rows * 128 + 96
-    s = Svg(t, h, f'The {len(TOOLS)} Findabis tools, each with the question it answers and what it returns; the six added in 0.7.0 are marked New')
+    s = Svg(t, h, f'The {len(TOOLS)} Findabis tools, each with the question it answers and what it returns; the six added in {NEW_IN} are marked New')
     title(s, 48, 60, 'Which tool answers what', 'Your assistant chooses these itself. This is what each one is for, and what it gives back.', 28)
     w, ch = 580, 116
     for i, (name, q, r) in enumerate(TOOLS):
@@ -331,7 +340,7 @@ def pick_a_tool(theme):
         s.text(x + 22, y + 62, q, 16)
         s.para(x + 22, y + 88, r, 15, w - 44, lh=19, fill=t['muted'])
     fy = 120 + rows * 128 + 18
-    s.text(48, fy, 'Also three prompts, shown as slash-commands: find_care_near · product_facts · check_provider', 14, t['muted'])
+    s.text(48, fy, 'Also four prompts, shown as slash-commands: find_care_near · product_facts · check_provider · compare_two', 14, t['muted'])
     s.text(48, fy + 22, 'Three guides the assistant can read: how to get a prescription in the UK · who clinics take · about Findabis and its data', 14, t['muted'])
     s.text(48, fy + 44, 'And listings it can attach by address: findabis://clinic/{slug} — and pharmacy, product, strain, brand, supplier, creator', 14, t['muted'], mono=False)
     return s
@@ -375,16 +384,17 @@ def example_answer(theme):
 # ---------------------------------------------------------------- 5. what it sees
 def what_it_sees(theme):
     t = THEMES[theme]
-    s = Svg(t, 432, 'What the server can see — public listings — and what it never sees or does: accounts, patients, stock, per-pharmacy prices, bookings')
+    s = Svg(t, 488, 'What the server can see — public listings — and what it never sees or does: accounts, patients, stock, per-pharmacy prices, bookings')
     title(s, 48, 56, 'What it can and can’t see', None, 28)
-    s.card(48, 92, 580, 276, 16)
-    s.card(652, 92, 580, 276, 16)
+    s.card(48, 92, 580, 332, 16)
+    s.card(652, 92, 580, 332, 16)
     s.add(f'<circle cx="80" cy="126" r="7" fill="{t["teal"]}"/>')
     s.text(96, 131, 'It sees', 18, bold=True)
-    s.text(96, 152, 'public information only: findabis.com’s listings and travel guide, and cited explainers', 12.5, t['muted'])
-    sees = ['Clinics and pharmacies: fees, consultation types, delivery, CQC and GPhC records, FAQs, opening hours',
+    s.text(96, 152, 'public information only: what findabis.com already shows, and cited explainers', 12.5, t['muted'])
+    sees = ['Clinics and pharmacies: fees, consultation types, next free times, delivery, CQC and GPhC records, FAQs, hours',
             'Products: dose form, THC and CBD, contents and allergens, leaflets, the latest published UK price',
-            'Strains, brands, suppliers and creators, the travel guide, cited explainers, and the directory’s counts']
+            'Strains, brands, suppliers and creators, the travel guide, cited explainers, and the directory’s counts',
+            'The comparison pages, the clinic fees guide, the statistics page, and the guides and free tools']
     yy = 188
     for item in sees:
         s.text(80, yy, '✓', 15, t['teal'], bold=True)
@@ -395,91 +405,98 @@ def what_it_sees(theme):
     s.text(700, 152, 'no account, no key, no writes', 12.5, t['muted'])
     never = ['Accounts, patients, prescriptions or any personal data',
              'Stock, which pharmacy holds what, or per-pharmacy prices',
-             'Booking, buying, changing or sending anything',
+             'Product comparisons: those are on the website, for verified patients',
+             'Booking, buying, applying, changing or sending anything',
              'Ranking by sponsorship — results come by distance, name, fee or rating']
     yy = 188
     for item in never:
         s.text(684, yy, '✗', 15, t['bad'], bold=True)
         last = s.para(708, yy, item, 15.5, 500, lh=22)
         yy = last + 34
-    s.text(640, 404, 'Read-only · 60 requests a minute per client · the medical disclaimer is sent to every session', 14, t['muted'], anchor='middle')
+    s.text(640, 460, 'Read-only · 60 requests a minute per client · the medical disclaimer is sent to every session', 14, t['muted'], anchor='middle')
     return s
 
 
-# ---------------------------------------------------------------- 6. new in 0.7
+# ---------------------------------------------------------------- 6. new in 0.9
+# kind, heading, text (four lines at most), tools, the chip beside the heading
 WHATS_NEW = [
-    ('travel', 'Travelling abroad', 'A country’s checked rule from the Findabis travel guide: what to carry, any permit, the official sources and the date checked.', 'get_travel_rules'),
-    ('explain', 'Cited explainers', 'Nine questions people ask most, from how prescribing works to driving, work and complaints, each with its sources and date.', 'explain_topic'),
-    ('makers', 'Suppliers and creators', 'The cultivators, importers and distributors behind UK products, and the creators making videos. Never reviewed or ranked.', 'find_suppliers · get_supplier · find_creators · get_creator'),
-    ('filters', 'Strains by the numbers', 'Filter strains by THC and CBD range, terpenes, flavours, or only those a listed product is made from. Never by effects.', 'find_strains'),
-    ('templates', 'Attach a listing', 'Assistants that support resource templates attach a page to the chat by its address, without a tool call.', 'findabis://clinic/{slug} · and six more kinds'),
-    ('search', 'One search, every kind', 'The directory search now finds suppliers and creators too, each with its page and a one-line summary.', 'search_directory'),
+    ('compare', 'Side by side', 'Two clinics, pharmacies, strains, brands or suppliers as their comparison page states them: the difference in short and the fact tables. No winner is named.', 'compare_listings · find_comparisons', 'New'),
+    ('fees', 'The clinic fees guide', 'Every fee each clinic publishes, a first, second and third year, reduced-fee schemes and recent fee changes. Clinic fees only, never a medicine price.', 'get_clinic_fees', 'New'),
+    ('figures', 'The UK in numbers', 'The statistics page as tables: clinics and pharmacies by nation, fee medians, products by form and THC band, strains, growth by month. Free to cite.', 'get_statistics', 'New'),
+    ('guides', 'Guides and free tools', 'The right page for a job: a calculator, a checklist or a letter that runs in your own browser. The assistant gives the page, never a made-up result.', 'find_guides', 'New'),
+    ('join', 'Joining Findabis', 'How a clinic, pharmacy, brand or supplier gets listed, and how a patient becomes a creator: who can apply, the steps and the page. It applies for no one.', 'how_to_join', 'New'),
+    ('times', 'Free times and changes', 'The next free consultation times at up to six clinics, and the pages added or changed in the last 30 days. Booking stays on the clinic’s page.', 'find_appointments · whats_new', '0.8.0'),
 ]
 
 
 def new_drawing(s, kind, px, py, pw):
     t = s.t
     s.panel(px, py, pw, 112, 10)
-    if kind == 'travel':
-        s.add(f'<circle cx="{px + 24}" cy="{py + 28}" r="9" fill="{t["chip"]}" fill-opacity="{t["chip_o"] + .2}"/>')
-        s.skeleton(px + 42, py + 21, 96)
-        s.chip(px + 152, py + 15, 'Permit first', 11)
-        s.skeleton(px + 16, py + 52, pw - 32, 10)
-        s.skeleton(px + 16, py + 70, pw - 112, 10)
-        s.text(px + 16, py + 100, 'Checked · 2 official sources', 11, t['muted'], mono=True)
-    elif kind == 'explain':
+    if kind == 'compare':
+        half = (pw - 76) / 2
+        s.skeleton(px + 16, py + 16, half)
+        s.text(px + pw / 2, py + 27, 'vs', 11, t['muted'], mono=True, anchor='middle')
+        s.skeleton(px + pw - 16 - half, py + 16, half)
+        for i, label in enumerate(['First fee', 'Year one', 'CQC']):
+            yy = py + 58 + i * 20
+            s.text(px + 16, yy, label, 11, t['muted'], mono=True)
+            s.skeleton(px + 104, yy - 9, 70 + i * 12, 10)
+            s.skeleton(px + 220, yy - 9, 88 - i * 14, 10)
+    elif kind == 'fees':
+        for i, (label, share) in enumerate([('First consultation', .28), ('Year one', .78), ('Year two', .6)]):
+            yy = py + 30 + i * 24
+            s.text(px + 16, yy, label, 11, t['muted'], mono=True)
+            s.rect(px + 156, yy - 9, (pw - 172) * share, 10, 5, t['teal'])
+        s.text(px + 16, py + 100, 'Clinic fees only · each clinic’s own fees page', 11, t['muted'], mono=True)
+    elif kind == 'figures':
+        base = py + 78
+        for i, share in enumerate([.9, .32, .2, .12, .5, .7, .42]):
+            bh = 58 * share
+            s.rect(px + 18 + i * 28, base - bh, 18, bh, 3, t['teal'] if i < 4 else t['skel'], 1 if i < 4 else t['skel_o'] + .1)
+        s.add(f'<line x1="{px + 14}" y1="{base + .5}" x2="{px + 218}" y2="{base + .5}" stroke="{t["line"]}" stroke-opacity="{t["line_o"]}"/>')
+        s.chip(px + pw - 100, py + 16, 'CC BY 4.0', 11)
+        s.text(px + 16, py + 100, 'Dated · listings counted, never patients', 11, t['muted'], mono=True)
+    elif kind == 'guides':
+        for i, (label, sw) in enumerate([('Calculator', 120), ('Checklist', 150), ('Letter', 104)]):
+            yy = py + 10 + i * 25
+            w = s.chip(px + 16, yy, label, 10)
+            s.skeleton(px + 28 + w, yy + 6, sw, 10)
+        s.text(px + 16, py + 100, 'Opens on findabis.com · nothing stored', 11, t['muted'], mono=True)
+    elif kind == 'join':
         cx, cy = px + 14, py + 14
-        for label in ['How prescribing works', 'Driving', 'Work and drug tests', 'Complaints', '+5']:
+        for label in ['Clinic', 'Pharmacy', 'Brand', 'Supplier', 'Creator']:
             cw = width_of(label, 11, False, True) + 20
             if cx + cw > px + pw - 12:
                 cx, cy = px + 14, cy + 30
             s.chip(cx, cy, label, 11)
             cx += cw + 6
-        s.text(px + 16, py + 100, 'legislation.gov.uk · NICE · MHRA · CQC', 11, t['muted'], mono=True)
-    elif kind == 'makers':
-        half = (pw - 36) / 2
-        for i, (chip, note) in enumerate([('cultivator', '3 products'), ('YouTube · Kick', 'never ranked')]):
-            bx = px + 12 + i * (half + 12)
-            s.rect(bx, py + 12, half, 88, 8, t['card'], t['card_o'], t['stroke'], t['stroke_o'])
-            s.skeleton(bx + 12, py + 24, half - 60)
-            s.chip(bx + 12, py + 46, chip, 11)
-            s.text(bx + 12, py + 88, note, 11, t['muted'], mono=True)
-    elif kind == 'filters':
-        s.text(px + 16, py + 26, 'THC 15–30%', 11, t['muted'], mono=True)
-        s.rect(px + 16, py + 38, pw - 32, 8, 4, t['skel'], t['skel_o'])
-        s.rect(px + 16 + (pw - 32) * .15, py + 38, (pw - 32) * .15, 8, 4, t['teal'])
-        cx = px + 16
-        for label in ['myrcene', 'limonene', 'has products']:
-            cx += s.chip(cx, py + 62, label, 11) + 6
-    elif kind == 'templates':
-        s.text(px + 16, py + 30, 'findabis://clinic/{slug}', 13, t['teal_text'], bold=True, mono=True)
-        s.arrow(px + 40, py + 42, px + 40, py + 70, teal=True)
-        s.rect(px + 60, py + 62, pw - 80, 38, 10, t['bubble'], t['bubble_o'])
-        s.text(px + 76, py + 86, 'Attached to the chat as context', 12, t['muted'])
+        s.text(px + 16, py + 100, 'Who can apply · the steps · the page', 11, t['muted'], mono=True)
     else:
-        s.rect(px + 16, py + 12, pw - 32, 24, 6, t['input'], t['input_o'], t['stroke'], t['stroke_o'])
-        s.text(px + 28, py + 28, 'Search the directory…', 11.5, t['muted'], mono=True)
-        for i, kind_name in enumerate(['clinic', 'supplier', 'creator']):
-            yy = py + 46 + i * 22
-            w = s.chip(px + 16, yy, kind_name, 10)
-            s.skeleton(px + 28 + w, yy + 5, 110, 10)
+        cx = px + 16
+        for label in ['Tue 09:30', 'Tue 11:00', 'Wed 14:15']:
+            cx += s.chip(cx, py + 14, label, 11, mono=True) + 6
+        s.text(px + 16, py + 62, 'Video · new patients book directly', 11, t['muted'], mono=True)
+        s.add(f'<circle cx="{px + 22}" cy="{py + 90}" r="5" fill="{t["teal"]}"/>')
+        s.skeleton(px + 36, py + 85, 110, 10)
+        s.text(px + 156, py + 94, 'changed 3 days ago', 11, t['muted'], mono=True)
 
 
-def new_in_07(theme):
+def new_in_09(theme):
     t = THEMES[theme]
-    s = Svg(t, 752, 'New in 0.7.0: travel rules, cited explainers, suppliers and creators, strain filters, listings to attach by address, and one search across every kind')
-    title(s, 48, 60, 'New in 0.7.0', 'Six additions to the public server. Still read-only, still no login, still only what findabis.com shows.', 28)
-    w, h = 376, 280
-    for i, (kind, name, text, tools) in enumerate(WHATS_NEW):
+    s = Svg(t, 792, f'New in {NEW_IN}: two listings side by side, the clinic fees guide, the statistics page, guides and free tools, how to join Findabis, and from 0.8.0 free consultation times and recent changes')
+    title(s, 48, 60, f'New in {NEW_IN}', 'Six new tools on the public server. Still read-only, still no login, still only what findabis.com shows.', 28)
+    w, h = 376, 300
+    for i, (kind, name, text, tools, tag) in enumerate(WHATS_NEW):
         x = 48 + (i % 3) * (w + 28)
-        y = 116 + (i // 3) * 300
+        y = 116 + (i // 3) * 320
         s.card(x, y, w, h, 14)
         new_drawing(s, kind, x + 20, y + 20, w - 40)
         s.text(x + 20, y + 158, name, 18, bold=True)
-        s.chip(x + w - 74, y + 142, 'New', 11)
+        s.chip(x + w - 30 - width_of(tag, 11, False, True) - 10, y + 142, tag, 11)
+        assert len(wrap(text, 14, w - 40)) <= 4, name
         s.para(x + 20, y + 184, text, 14, w - 40, lh=19, fill=t['muted'])
-        s.para(x + 20, y + 248, tools, 12, w - 40, lh=17, fill=t['teal_text'], mono=True)
-    s.text(48, 736, 'General information, never advice: the travel rules and explainers carry their sources and the date they were checked.', 13.5, t['muted'])
+        s.para(x + 20, y + 272, tools, 12, w - 40, lh=17, fill=t['teal_text'], mono=True)
+    s.text(48, 776, 'Facts side by side, never a verdict. Products are compared on the website only, for verified patients.', 13.5, t['muted'])
     return s
 
 
@@ -558,7 +575,7 @@ def business_connect(theme):
 
 
 IMAGES = {'how-it-works': how_it_works, 'connect-claude': connect_claude, 'pick-a-tool': pick_a_tool,
-          'example-answer': example_answer, 'what-it-sees': what_it_sees, 'new-in-0-7': new_in_07,
+          'example-answer': example_answer, 'what-it-sees': what_it_sees, 'new-in-0-9': new_in_09,
           'business-connect': business_connect}
 
 for name, fn in IMAGES.items():

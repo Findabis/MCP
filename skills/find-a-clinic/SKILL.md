@@ -27,9 +27,14 @@ clinics for a person and explains what they will pay.
 4. **Cost over a year.** `compare_providers` kind `clinic` with 2–6 slugs and the person's
    `patientType`, `followUpsPerYear` and `prescriptionsPerYear` returns a line-by-line breakdown.
    These are clinic fees only. Medicine is paid separately at the pharmacy.
-5. **One clinic in full.** `get_clinic` with the slug: opening hours, full price list, which patients
+   For every clinic's published fees at once, reduced-fee schemes (veterans, students, people on benefits) or
+   recent fee changes, `get_clinic_fees` (`sort`, `nation`, `reducedFees`). For two clinics in full,
+   `compare_listings` kind `clinic` with both slugs: quote the facts and name no winner.
+5. **When they can be seen.** `find_appointments` with slugs or `near` gives the next free consultation times and
+   says whether new patients can book directly. It books nothing: the person books on the clinic's page.
+6. **One clinic in full.** `get_clinic` with the slug: opening hours, full price list, which patients
    its policy takes, partner pharmacies, CQC registration, and the page's own FAQs.
-6. **Next step.** Tell them to apply on the clinic's page. After a prescription, a pharmacy dispenses it
+7. **Next step.** Tell them to apply on the clinic's page. After a prescription, a pharmacy dispenses it
    (see the find-a-pharmacy skill).
 
 ## Getting the wording right

@@ -9,7 +9,7 @@
 <br/>
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-com.findabis%2Ffindabis-01c7a4?style=flat-square&labelColor=090909)](https://registry.modelcontextprotocol.io/)
-[![Read only](https://img.shields.io/badge/tools-23_read--only-01c7a4?style=flat-square&labelColor=090909)](#the-tools)
+[![Read only](https://img.shields.io/badge/tools-31_read--only-01c7a4?style=flat-square&labelColor=090909)](#the-tools)
 [![No login](https://img.shields.io/badge/login-not_needed-01c7a4?style=flat-square&labelColor=090909)](#what-it-can-and-cant-see)
 [![Licence](https://img.shields.io/badge/licence-MIT-01c7a4?style=flat-square&labelColor=090909)](LICENSE)
 
@@ -19,7 +19,7 @@
 
 [Findabis](https://findabis.com) is a directory of UK medical cannabis clinics, pharmacies and products.
 
-This MCP server lets AI assistants like Claude, ChatGPT and Gemini look things up in it directly, so answers about clinics, prices, products, suppliers and travel rules come from current data rather than guesswork.
+This MCP server lets AI assistants like Claude, ChatGPT and Gemini look things up in it directly, so answers about clinics, fees, products, suppliers, travel rules and the UK figures come from current data rather than guesswork.
 
 It's hosted, so there's nothing to install or run.
 
@@ -160,20 +160,24 @@ Your assistant should call `get_directory_facts` and answer with counts, a fee r
 
 Every answer links to the Findabis page it came from, so you can check a figure yourself. The server also reminds the assistant, on every connection, that Findabis is a directory and not medical advice.
 
-## New in 0.7.0
+## New in 0.9.0
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/new-in-0-7-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/new-in-0-7-light.svg">
-  <img alt="New in 0.7.0, six cards. Travelling abroad: a country's checked rule with its sources and date (get_travel_rules). Cited explainers: nine common questions, each with sources (explain_topic). Suppliers and creators (find_suppliers, get_supplier, find_creators, get_creator). Strains by the numbers: THC and CBD range, terpenes and flavours (find_strains). Attach a listing by its address, findabis://clinic/{slug}. One search across every kind, suppliers and creators included (search_directory)." src="assets/new-in-0-7-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/new-in-0-9-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/new-in-0-9-light.svg">
+  <img alt="New in 0.9.0, six cards. Side by side: two clinics, pharmacies, strains, brands or suppliers as their comparison page states them, no winner named (compare_listings, find_comparisons). The clinic fees guide: every published fee, three years, reduced-fee schemes and fee changes (get_clinic_fees). The UK in numbers: the statistics page as tables, free to cite (get_statistics). Guides and free tools: the right page for a job (find_guides). Joining Findabis: how a business gets listed and how a patient becomes a creator (how_to_join). From 0.8.0: free consultation times and pages changed lately (find_appointments, whats_new)." src="assets/new-in-0-9-light.svg" width="100%">
 </picture>
 
-- **Travel rules.** `get_travel_rules` gives a country's rule from the Findabis travel guide: what to carry, whether a permit is needed, the official sources and the date someone last checked them, plus the UK's own rules for leaving and coming back. General information, not legal advice.
-- **Cited explainers.** `explain_topic` covers how prescribing works, what a specialist checks, records to bring, costs, driving, work and drug tests, changing clinic or pharmacy, shortages and complaints. Each comes with its official sources and a review date.
-- **Suppliers and creators.** `find_suppliers` and `get_supplier` cover the cultivators, importers, manufacturers and distributors behind UK products. `find_creators` and `get_creator` cover the people making videos and guides. Creators are never reviewed or ranked.
-- **Strain filters.** `find_strains` now takes THC and CBD ranges, terpenes, flavours and "has products". There is still never an effect or a use.
-- **Attach a listing.** Clients that support resource templates can attach `findabis://clinic/{slug}`, or a pharmacy, product, strain, brand, supplier or creator, as context without a tool call.
-- **One search.** `search_directory` now finds suppliers and creators too.
+- **Two listings side by side.** `compare_listings` gives two clinics, pharmacies, strains, brands or suppliers as their Findabis comparison page states them: the difference in short, the fact tables, a few questions and the page to cite. `find_comparisons` says what a listing is best set beside. Facts only: no winner is named, and nothing is ranked.
+- **The clinic fees guide.** `get_clinic_fees` lists every clinic that publishes fees: each fee as stated, a first, second and third year, reduced-fee schemes (veterans, students, people on benefits) and recent fee changes, by nation and sorted on the fee you choose. Clinic fees only. The pharmacy charges for the medicine, and that is never included.
+- **The UK in numbers.** `get_statistics` returns the [statistics page](https://findabis.com/statistics) as tables: listings by kind and nation, clinic fee medians and ranges, products by form, THC band and brand, strains by type and terpene, and growth by month. Free to cite (CC BY 4.0) with the date. It counts listings, never stock, sales or patients.
+- **Guides and free tools.** `find_guides` finds the Findabis page for a job: the cost calculator, checklists, a records request, a complaint or travel letter. The tools run in your own browser, so the assistant gives you the page and never makes up a result.
+- **Joining Findabis.** `how_to_join` explains how a clinic, pharmacy, brand or supplier gets listed and what its workspace does, and how a patient becomes a creator: who can apply, the steps, the cost and the page to apply on. It applies for no one.
+- **A fourth prompt.** `compare_two` takes two names and sets them side by side.
+
+Added in 0.8.0, and new to this page: `find_appointments` gives the next free consultation times at up to six clinics and says whether new patients can book directly (booking stays on the clinic's page), and `whats_new` lists the pages added or changed in the last 1 to 30 days.
+
+Products are not compared here. On the website a product comparison is for verified patients who are signed in, and this server never knows who is asking.
 
 ## Things you can ask
 
@@ -187,16 +191,22 @@ Every answer links to the Findabis page it came from, so you can check a figure 
 - *"I'm going to Spain with my prescription. What does the Findabis travel guide say, and when was it checked?"*
 - *"What's the law on driving with a prescribed cannabis medicine?"*
 - *"Which UK companies import medical cannabis, and which brands do they supply?"*
+- *"Set these two clinics side by side. How do their fees and the way they see patients differ?"*
+- *"Which clinics publish a reduced fee for veterans or students, and what does it take off?"*
+- *"How many UK clinics are based in each nation, and what is the median first fee?"*
+- *"When is the next free video consultation at a clinic near Leeds?"*
+- *"Is there a Findabis tool that writes a request for my medical records?"*
+- *"How do I become a creator on Findabis, and who can apply?"*
 
 ## The tools
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/pick-a-tool-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/pick-a-tool-light.svg">
-  <img alt="The 23 tools as cards, each with the question it answers and what it returns: find_clinics, get_clinic, find_pharmacies, get_pharmacy, find_products, get_product, find_strains, get_strain, find_brands, get_brand, find_suppliers, get_supplier, find_creators, get_creator, find_articles, get_article, find_provider_articles, get_provider_article, compare_providers, search_directory, get_directory_facts, get_travel_rules and explain_topic, the six added in 0.7.0 marked New. Below them, the three prompts, the three guides and the listing addresses." src="assets/pick-a-tool-light.svg" width="100%">
+  <img alt="The 31 tools as cards, each with the question it answers and what it returns: find_clinics, get_clinic, find_pharmacies, get_pharmacy, find_products, get_product, find_strains, get_strain, find_brands, get_brand, find_suppliers, get_supplier, find_creators, get_creator, find_articles, get_article, find_provider_articles, get_provider_article, compare_providers, compare_listings, find_comparisons, get_clinic_fees, find_appointments, search_directory, get_directory_facts, get_statistics, whats_new, get_travel_rules, explain_topic, find_guides and how_to_join, the six added in 0.9.0 marked New. Below them, the four prompts, the three guides and the listing addresses." src="assets/pick-a-tool-light.svg" width="100%">
 </picture>
 
-There are 23, and they all just read:
+There are 31, and they all just read:
 
 | Tool | What it's for |
 |---|---|
@@ -218,15 +228,23 @@ There are 23, and they all just read:
 | `get_article` | One Findabis article as plain text, with byline, dates and page link |
 | `find_provider_articles` | Articles that clinics and pharmacies publish on their own websites (the MCP programme), each naming the business and linking its page to cite |
 | `get_provider_article` | One of those articles as plain text; the business's view, not Findabis's |
-| `compare_providers` | Two to six clinics or pharmacies side by side |
+| `compare_providers` | Two to six clinics side by side (fees, and a year-one cost for your own number of follow-ups and prescriptions), or two to six pharmacies (delivery, GPhC record) |
+| `compare_listings` | Two clinics, pharmacies, strains, brands or suppliers as their comparison page states them: the difference in short, the fact tables and the page to cite. No winner, and not products |
+| `find_comparisons` | What a listing is best set beside, or the pairs worth reading for a kind, each with its comparison page. Likeness in stated facts, never a ranking |
+| `get_clinic_fees` | The clinic fees guide: every published fee, years one to three, reduced-fee schemes and recent fee changes, by nation, sorted on a fee. Clinic fees only |
+| `find_appointments` | The next free consultation times at up to six clinics, by name or nearest to a place, and whether new patients can book directly. It books nothing |
 | `search_directory` | One search across clinics, pharmacies, products, strains, brands, suppliers, creators and articles, when you're not sure what you're looking for; every hit comes with its kind, slug, page link and a one-line summary |
 | `get_directory_facts` | How many clinics, pharmacies, products, strains and brands are listed, the spread of first-consultation fees, how many pharmacies deliver |
+| `get_statistics` | The statistics page as tables: listings by kind and nation, clinic fee medians and ranges, products by form, THC band and brand, strains by type and terpene, growth by month. Free to cite |
+| `whats_new` | The pages added or changed in the last 1 to 30 days, newest first. That a page changed, never what changed |
 | `get_travel_rules` | Taking a UK prescription abroad: a country's checked rule (what to carry, any permit, official sources, the date checked) and nearby countries, or every country with one status, plus the UK's own rules. General information, not legal advice |
 | `explain_topic` | Cited explainers: how prescribing works, what a specialist checks, records to bring, costs, driving, work and drug tests, changing clinic or pharmacy, shortages, complaints |
+| `find_guides` | The Findabis guide or free tool for a job (calculators, checklists, planners, letters), with its page. The tools run in your own browser |
+| `how_to_join` | How a clinic, pharmacy, brand or supplier gets listed, and how a patient becomes a creator: who can apply, the steps, the cost and the page. It applies for no one |
 
 The `find_` tools return up to 25 at a time; pass `offset` for the next page (each answer says where it starts).
 
-There are also three prompts, which show up as slash-commands in Claude Desktop, Claude Code and Cursor: `find_care_near` (a town or postcode), `product_facts` (a product name) and `check_provider` (a clinic or pharmacy name). And three guides the assistant can read: how to get a prescription in the UK, who clinics take, and what Findabis is.
+There are also four prompts, which show up as slash-commands in Claude Desktop, Claude Code and Cursor: `find_care_near` (a town or postcode), `product_facts` (a product name), `check_provider` (a clinic or pharmacy name) and `compare_two` (two names of the same kind). And three guides the assistant can read: how to get a prescription in the UK, who clinics take, and what Findabis is.
 
 Listings can also be attached by address, in clients that support resource templates: `findabis://clinic/{slug}`, and the same for `pharmacy`, `product`, `strain`, `brand`, `supplier` and `creator`. Each reads exactly what the matching `get_` tool returns.
 
@@ -250,12 +268,13 @@ In Claude Code, copy a folder into `~/.claude/skills/`; in Claude.ai, upload it 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/what-it-sees-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/what-it-sees-light.svg">
-  <img alt="Two lists. It sees: public clinic, pharmacy, product, strain, brand, supplier and creator listings, the travel guide, cited explainers, and the directory's counts. It never sees or does: accounts, patients or personal data; stock, stockists or per-pharmacy prices; booking, buying or sending anything; ranking by sponsorship." src="assets/what-it-sees-light.svg" width="100%">
+  <img alt="Two lists. It sees: public clinic, pharmacy, product, strain, brand, supplier and creator listings, the travel guide, cited explainers, the directory's counts, the comparison pages, the clinic fees guide, the statistics page, and the guides and free tools. It never sees or does: accounts, patients or personal data; stock, stockists or per-pharmacy prices; product comparisons, which are on the website for verified patients; booking, buying, applying or sending anything; ranking by sponsorship." src="assets/what-it-sees-light.svg" width="100%">
 </picture>
 
 - It only sees public information: what's already on findabis.com, plus short explainers that cite their official sources. No accounts, no patients, no personal data — ever.
-- It can't book, buy, change or send anything.
+- It can't book, buy, apply, change or send anything.
 - It doesn't share stock levels, which pharmacy holds what, or per-pharmacy medicine prices. Those stay with patients and professionals who are signed in.
+- It compares services and describes medicines. Two products are never set side by side here: that page is for verified patients on the website.
 - Please be gentle with it: 60 requests a minute per client is plenty for normal use. Bulk-copying the directory isn't allowed under the [Findabis Terms](https://findabis.com/policies/terms).
 
 ## Findabis for Business (private beta)
@@ -304,7 +323,6 @@ The server tells your AI assistant all of this at the start of every session, so
 | `rate limit exceeded — wait a minute and retry` | 60 requests a minute from one address. A shared office or VPN address shares that budget. Wait a minute and ask again. |
 | `Method Not Allowed: this server offers no SSE stream` | The client opened an old-style SSE connection. The server speaks streamable HTTP, so choose *HTTP* or *streamable HTTP* when adding it, or update the client. |
 | `404 Not Found` | The address must be exactly `https://findabis.com/api/mcp`. Findabis customer websites and portal domains don't serve it. |
-| A page link redirects to *coming soon* | Findabis hasn't opened to the public yet. The tools already read the live directory; the pages open at launch. |
 
 ## Found a problem?
 
@@ -320,9 +338,9 @@ It runs inside the Findabis app and uses the app's own database and helpers, so 
 |---|---|
 | [`src/app/api/mcp/route.ts`](src/app/api/mcp/route.ts) | The endpoint: rate limits and the connection |
 | [`src/server/mcp/publicServer.ts`](src/server/mcp/publicServer.ts) | Registers the tools with their read-only hints, the guides and the prompts |
-| [`src/server/mcp/prompts.ts`](src/server/mcp/prompts.ts) | The three prompts and what each asks the assistant to do |
+| [`src/server/mcp/prompts.ts`](src/server/mcp/prompts.ts) | The four prompts and what each asks the assistant to do |
 | [`src/server/mcp/instructions.ts`](src/server/mcp/instructions.ts) | The tool-routing guide every session gets after the disclaimer |
-| [`src/server/mcp/tools/public/`](src/server/mcp/tools/public) | The 23 tools and the shape of what they return |
+| [`src/server/mcp/tools/public/`](src/server/mcp/tools/public) | The 31 tools and the shape of what they return |
 | [`src/server/mcp/templates.ts`](src/server/mcp/templates.ts) | The listing addresses (`findabis://clinic/{slug}` and the rest), each read through its `get_` tool |
 | [`src/server/mcp/knowledge/`](src/server/mcp/knowledge) | The explainers `explain_topic` serves, with their sources |
 | [`src/server/mcp/disclaimer.ts`](src/server/mcp/disclaimer.ts) | The medical disclaimer every session gets |

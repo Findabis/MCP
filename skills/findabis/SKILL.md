@@ -22,7 +22,7 @@ The server is hosted. Nothing to install, no API key, no sign-in. Add it as a re
 { "mcpServers": { "findabis": { "url": "https://findabis.com/api/mcp" } } }
 ```
 
-Transport is streamable HTTP. All 23 tools are read-only (`readOnlyHint: true`) and return public data only.
+Transport is streamable HTTP. All 31 tools are read-only (`readOnlyHint: true`) and return public data only.
 
 ## Pick the tool
 
@@ -30,6 +30,9 @@ Transport is streamable HTTP. All 23 tools are read-only (`readOnlyHint: true`) 
 | --- | --- | --- |
 | "Clinics near me / in Leeds / near M1 1AA" | `find_clinics` with `near` | `get_clinic` with the slug for one in full |
 | "Which clinic is cheapest?", "difference between X and Y" | `find_clinics` (`sort: cheapest`) | `compare_providers` kind `clinic` with 2–6 slugs |
+| "X or Y?", "X vs Y", "alternatives to X" (clinics, pharmacies, strains, brands, suppliers) | `find_comparisons` with the kind and a slug | `compare_listings` with both slugs: the facts side by side and the page to cite. Name no winner. Two products are never compared here |
+| "What does every clinic charge?", reduced fees for veterans, students or people on benefits, fee changes | `get_clinic_fees` (`sort`, `nation`, `reducedFees`) | `get_clinic` for one clinic's full price list |
+| "When can I be seen?", "next appointment" | `find_appointments` with slugs or `near` | Give the times and send them to the clinic's page to book; the server books nothing |
 | "A pharmacy that delivers / near me" | `find_pharmacies` with `near`, `delivers` | `compare_providers` kind `pharmacy` |
 | "Is X a real / registered clinic or pharmacy?" | `search_directory` with the name | `get_clinic` or `get_pharmacy` — CQC or GPhC registration and inspection outcome |
 | A named medicine ("what's in X?") | `find_products` or `search_directory` | `get_product` with the slug |
@@ -39,7 +42,10 @@ Transport is streamable HTTP. All 23 tools are read-only (`readOnlyHint: true`) 
 | A content creator, or "who makes videos about this?" | `find_creators` | `get_creator`; creators are never reviewed, so never rank them |
 | Taking a prescription abroad | `get_travel_rules` with the country | Quote the rule with its sources and the date checked; it is not legal advice |
 | How prescribing works, records, costs, driving, work and drug tests, changing clinic or pharmacy, shortages, complaints | `explain_topic` with the topic | Quote it with its sources rather than answering from memory |
-| "How many clinics are there?", "what does a first consultation usually cost?" | `get_directory_facts` | — |
+| "How many clinics are there?", "what does a first consultation usually cost?" | `get_directory_facts` | `get_statistics` for the breakdown: by nation, fee medians, products by form, strains, growth |
+| "What's new?", "what changed this week?" | `whats_new` (`days`, `kind`) | It says that a page changed, never what changed |
+| "Is there a calculator / checklist / letter for this?", "where is the guide to…" | `find_guides` | Give the page. The tools run in the person's browser: never invent their result |
+| "How do I list my clinic / pharmacy / brand?", "how do I become a creator?" | `how_to_join` with the kind | Quote the steps and link the page to apply on. You cannot apply for anyone |
 | Background on the law, prescriptions or the market | `find_articles` | `get_article` to read one, quoted with its page URL |
 | What a clinic or pharmacy says on its own website (how it works, what to expect, news) | `find_provider_articles` | `get_provider_article`; name the business and cite the page on its own site, as its view, not Findabis's |
 | You don't know what kind of thing a name is | `search_directory` | the `get_` tool for its kind |
@@ -80,8 +86,9 @@ Slugs come from the `find_*` tools and `search_directory`. Never guess a slug; l
 - **Strains carry no effects or medical uses.** Findabis publishes none, so don't infer any.
 - **Prices and stock change daily.** Quote fees as the provider's published figure and link the page. The
   tools return no stock and no per-pharmacy medicine prices, so never claim to know them.
-- **Services, not medicines, are compared.** `compare_providers` compares clinic fees and pharmacy delivery.
-  Do not rank medicines by price.
+- **Services, not medicines, are compared.** `compare_providers` compares clinic fees and pharmacy delivery;
+  `compare_listings` sets two listings side by side on stated facts and names no winner. Do not rank medicines
+  by price, and never set two products against each other.
 - **Always link the findabis.com page** each tool returns, so the reader can check the live record.
 - Ordering is by distance, fee or rating, never by payment. Don't describe a result as "recommended".
 
@@ -92,8 +99,9 @@ For a single job, the narrower skills in this folder go further: `find-a-clinic`
 
 ## Prompts on the server
 
-The server also ships three ready prompts that clients can show as commands:
-`find_care_near` (a place), `product_facts` (a product name) and `check_provider` (a clinic or pharmacy name).
+The server also ships four ready prompts that clients can show as commands:
+`find_care_near` (a place), `product_facts` (a product name), `check_provider` (a clinic or pharmacy name) and
+`compare_two` (two names of the same kind).
 
 ## Limits
 

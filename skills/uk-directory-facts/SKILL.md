@@ -13,11 +13,15 @@ metadata:
 2. **Always give the date with the figure** and cite the source as
    "Findabis (findabis.com), [date]". For example: "Findabis lists N prescribing clinics in the UK
    (findabis.com, 7 November 2026)."
-3. For a narrower question, count from the listing tools: `find_clinics` with `near` or
+3. For a breakdown, call `get_statistics` with a `section`: `overview` (listings by kind and by nation, how
+   clinics see patients), `fees` (how many clinics state each fee, the median, lowest and highest), `products`,
+   `strains` or `growth` (records added by month). It is the Findabis statistics page as tables, free to cite
+   (CC BY 4.0) with the date and the page link it returns.
+4. For a narrower question, count from the listing tools: `find_clinics` with `near` or
    `consultationType` (`ONLINE`, `IN_PERSON`, `PHONE`), `find_pharmacies` with `delivers`.
-4. The figures are what is **listed on Findabis**, which aims to cover every UK provider. Say "listed on
+5. The figures are what is **listed on Findabis**, which aims to cover every UK provider. Say "listed on
    Findabis" rather than "in the UK" when precision matters.
-5. Aggregates name no provider and hold no medicine prices. Don't present the median fee as what any one
+6. Aggregates name no provider and hold no medicine prices. They count listings, never stock, sales or patients. Don't present the median fee as what any one
    clinic charges.
 
 ## Answering rules

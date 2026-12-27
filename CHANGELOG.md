@@ -3,6 +3,25 @@
 Versions match the `version` the server reports in its handshake and on its
 [registry card](https://findabis.com/.well-known/mcp/server.json).
 
+## 0.9.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
+
+- New `compare_listings`: two clinics, pharmacies, strains, brands or suppliers as their Findabis comparison page
+  states them — the difference in short, the fact tables, a few questions and the page to cite. Facts only, no
+  winner. Products are not compared: on the website that page is for verified patients.
+- New `find_comparisons`: what a listing is best set beside, or a kind's suggested pairs, each with both slugs and
+  the comparison page. Likeness in stated facts, never a ranking.
+- New `get_clinic_fees`: the clinic fees guide — every fee each clinic publishes, a first, second and third year,
+  reduced-fee schemes, recent fee changes, by nation and sorted on a fee. Clinic fees only, never a medicine price.
+- New `get_statistics`: the statistics page as tables in five sections (overview, fees, products, strains, growth).
+  Counts of listings, free to cite with the date; never stock, sales or patients.
+- New `find_guides`: the Findabis guide or free tool for a job, with its page. The tools run in the visitor's
+  browser, so it returns the page and never a result.
+- New `how_to_join`: how a clinic, pharmacy, brand or supplier gets listed and what its workspace does, and how a
+  patient becomes a creator — who can apply, the steps, the cost, the house rules and the page. It applies for no one.
+- New prompt `compare_two` (two names of the same kind). `compare_providers` now says it is the one for several
+  clinics or pharmacies and a person's own year.
+- README and pictures redrawn for 31 tools.
+
 ## 0.8.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
 
 - New `find_appointments`: the next free first-consultation times at up to six clinics, by name or nearest to a place,
