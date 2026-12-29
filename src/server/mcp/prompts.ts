@@ -60,6 +60,18 @@ export function checkProviderPrompt(name: string): string {
     ].join('\n');
 }
 
+export function compareTwoPrompt(first: string, second: string): string {
+    return [
+        `Set "${first}" beside "${second}" using the Findabis comparison pages.`,
+        '',
+        `1. Call search_directory for "${first}" and again for "${second}". Take the match for each; both must be the same kind (clinic, pharmacy, strain, brand or supplier). If either has several matches, list them with their page URLs and ask which; if they are different kinds, say they cannot be set side by side.`,
+        '2. If both are products, do not compare them: Findabis compares products only for verified patients, signed in on the website. Call get_product for each and give its facts separately, with the page URLs.',
+        '3. Otherwise call compare_listings with the kind and the two slugs.',
+        '4. Report "the difference in short" and the fact tables as returned, with the comparison page URL. Where a side states nothing, say "not stated". Name no winner and do not say which is better: the person decides.',
+        '5. For clinics, say the figures are clinic fees and that the pharmacy charges for the medicine separately. For strains, give no effects or medical uses: Findabis publishes none. Say that Findabis is a directory, not medical advice.',
+    ].join('\n');
+}
+
 type Args = Record<string, string | undefined>;
 
 export type PublicPrompt = {
@@ -99,5 +111,14 @@ export const PUBLIC_PROMPTS: PublicPrompt[] = [
         argsSchema: { name: nameInput },
         summary: ({ name }) => `The public record of ${name ?? ''}`,
         text: ({ name }) => checkProviderPrompt(name ?? ''),
+    },
+    {
+        name: 'compare_two',
+        title: 'Compare two listings',
+        description:
+            'Two clinics, pharmacies, strains, brands or suppliers side by side, as the Findabis comparison page states them: facts and the page link, no winner. Takes two names.',
+        argsSchema: { first: nameInput, second: nameInput },
+        summary: ({ first, second }) => `${first ?? ''} beside ${second ?? ''}`,
+        text: ({ first, second }) => compareTwoPrompt(first ?? '', second ?? ''),
     },
 ];

@@ -1,11 +1,19 @@
 import { createHash } from 'node:crypto';
 import type { PrismaClient } from '@prisma/client';
+import { consumeRateLimit } from '@/server/utils/rateLimitStore';
 import { clientIp } from '@/utils/clientIp';
-import { MCP_KEYED_RATE_LIMIT, MCP_RATE_LIMIT } from './limits';
+import { addressKey } from './addressKey';
+import { isConnectorIp } from './connectorRanges';
+import { MCP_BEARER_ADDRESS_LIMIT, MCP_CONNECTOR_RATE_LIMIT, MCP_KEYED_RATE_LIMIT, MCP_RATE_LIMIT } from './limits';
 
 export type McpCaller =
-    | { ok: true; key: string; limit: typeof MCP_RATE_LIMIT | typeof MCP_KEYED_RATE_LIMIT; keyed: boolean }
-    | { ok: false; status: 401 | 403; error: string };
+    | {
+          ok: true;
+          key: string;
+          limit: typeof MCP_RATE_LIMIT | typeof MCP_KEYED_RATE_LIMIT | typeof MCP_CONNECTOR_RATE_LIMIT;
+          keyed: boolean;
+      }
+    | { ok: false; status: 401 | 403 | 429; error: string };
 
 /**
  * Who is calling the public MCP, for rate limiting only.
@@ -21,11 +29,27 @@ export type McpCaller =
  *
  * Monthly SDK usage is not counted here: that budget is for entity data, and
  * this is a read of the public directory.
+ *
+ * An anonymous caller from an AI provider's own published MCP addresses (connectorRanges.ts) is many people behind
+ * one address, so that address gets its own, larger bucket. The address is `clientIp`'s, which no header a caller
+ * types can change; the bucket buys room, never data.
+ *
+ * An anonymous caller is keyed by `addressKey`: an IPv6 caller by its /64, so rotating addresses inside one subscriber's
+ * block buys no extra buckets. A token is looked up only after its address has paid into a bucket of its own
+ * (MCP_BEARER_ADDRESS_LIMIT), so random tokens cannot buy unlimited database lookups.
  */
 export async function resolveMcpCaller(request: Request, db: PrismaClient): Promise<McpCaller> {
     const auth = request.headers.get('authorization');
     const raw = auth?.startsWith('Bearer ') ? auth.slice(7).trim() : null;
-    if (!raw) return { ok: true, key: `mcp:public:${clientIp(request.headers)}`, limit: MCP_RATE_LIMIT, keyed: false };
+    const ip = clientIp(request.headers);
+    if (!raw) {
+        return isConnectorIp(ip)
+            ? { ok: true, key: `mcp:connector:${ip}`, limit: MCP_CONNECTOR_RATE_LIMIT, keyed: false }
+            : { ok: true, key: `mcp:public:${addressKey(ip)}`, limit: MCP_RATE_LIMIT, keyed: false };
+    }
+
+    const gate = await consumeRateLimit(db, `mcp:bearer:${addressKey(ip)}`, MCP_BEARER_ADDRESS_LIMIT);
+    if (!gate.allowed) return { ok: false, status: 429, error: 'Too many requests' };
 
     const tokenHash = createHash('sha256').update(raw).digest('hex');
     const token = await db.apiToken.findUnique({

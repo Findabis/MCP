@@ -1,10 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
 import { MCP_GUIDES } from './guides';
-import { PUBLIC_MCP_INSTRUCTIONS } from './instructions';
+import { publicMcpInstructions } from './instructions';
 import { PUBLIC_PROMPTS } from './prompts';
-import { asError, asResult, type McpCallContext, McpToolError, type PublicMcpTool } from './registry';
+import { asError, asResult, type McpCallContext, type PublicMcpTool, toolErrorReason } from './registry';
 import { MCP_SERVER_INFO } from './serverInfo';
+import { registerListingTemplates } from './templates';
 import { publicTools } from './tools/public';
 
 /**
@@ -23,21 +24,31 @@ export const PUBLIC_TOOL_ANNOTATIONS = {
     openWorldHint: false,
 } as const;
 
-/** Messages the model can act on; anything else (a driver error names the database host) is "unexpected error" */
-function reasonOf(error: unknown): string {
-    if (error instanceof McpToolError) return error.message;
-    if (error instanceof TRPCError) return error.message;
-    return 'unexpected error';
-}
-
-/** One tool's callback: the rate gate, the handler, and every failure as an `isError` result the model can read */
+/**
+ * One tool's callback: the rate gate, the handler, and every failure as an `isError` result the model can read.
+ *
+ * The answer is parsed against the tool's own output schema, strictly, and the PARSED value is what is sent: the
+ * SDK checks `structuredContent` loosely and passes on the original, so an extra field a procedure grew would ride
+ * along. Here a top-level stray fails the call, and a nested one is dropped. Only the failing paths are logged, never
+ * a value.
+ */
 export function runPublicTool(tool: PublicMcpTool, ctx: McpCallContext, allowCall: () => Promise<boolean>) {
+    const schema = z.strictObject(tool.outputSchema);
     return async (args: Record<string, unknown>) => {
         if (!(await allowCall())) return asError(`${tool.name} failed: rate limit exceeded — wait a minute and retry.`);
         try {
-            return asResult(await tool.handler(args, ctx));
+            const out = await tool.handler(args, ctx);
+            const parsed = schema.safeParse(out.structured);
+            if (!parsed.success) {
+                console.error(
+                    `[mcp] ${tool.name} answered outside its schema:`,
+                    parsed.error.issues.map((i) => i.path.join('.')),
+                );
+                return asError(`${tool.name} failed: unexpected error`);
+            }
+            return asResult({ text: out.text, structured: parsed.data });
         } catch (error) {
-            return asError(`${tool.name} failed: ${reasonOf(error)}`);
+            return asError(`${tool.name} failed: ${toolErrorReason(error)}`);
         }
     };
 }
@@ -46,7 +57,7 @@ export function createPublicMcpServer(ctx: McpCallContext, allowCall: () => Prom
     // `instructions` travels in the initialize response and clients place it in
     // the model's context — the one place the disclaimer and the tool routing
     // reach every tool call
-    const server = new McpServer(MCP_SERVER_INFO, { instructions: PUBLIC_MCP_INSTRUCTIONS });
+    const server = new McpServer(MCP_SERVER_INFO, { instructions: publicMcpInstructions() });
 
     for (const tool of publicTools) {
         server.registerTool(
@@ -71,6 +82,8 @@ export function createPublicMcpServer(ctx: McpCallContext, allowCall: () => Prom
         );
     }
 
+    registerListingTemplates(server, ctx, allowCall);
+
     for (const prompt of PUBLIC_PROMPTS) {
         server.registerPrompt(
             prompt.name,
@@ -81,6 +94,14 @@ export function createPublicMcpServer(ctx: McpCallContext, allowCall: () => Prom
             }),
         );
     }
+
+    // Stateless: every request builds this server afresh, so no list ever changes under a client and no
+    // `list_changed` notification is ever sent. The SDK advertises `listChanged: true` on registering; say false
+    server.server.registerCapabilities({
+        tools: { listChanged: false },
+        resources: { listChanged: false },
+        prompts: { listChanged: false },
+    });
 
     return server;
 }

@@ -67,25 +67,26 @@ const articleLine = (r: ArticleRow) =>
 export const findArticles: PublicMcpTool = {
     ...toolCopy('find_articles'),
     inputSchema: {
-        query: z.string().max(120).optional().describe('Words to look for in the title or text. Omit to browse.'),
+        query: z.string().max(120).optional().describe('Words in the title or text.'),
         category: z
             .string()
             .max(80)
             .regex(/^[a-z0-9-]+$/i, 'A category slug')
             .optional()
-            .describe('A blog category slug, as an earlier answer gave it, e.g. "guides".'),
-        sort: z.enum(['newest', 'oldest']).optional().describe('newest (default) or oldest first.'),
+            .describe('Category slug.'),
+        sort: z.enum(['newest', 'oldest']).optional().describe('Default best match with `query`, else newest.'),
         limit: limitInput,
         offset: offsetInput,
     },
     outputSchema: articleListOutput,
     scopes: ['public'],
-    handler: async ({ query, category, sort = 'newest', limit = 10, offset = 0 }, ctx) => {
+    handler: async ({ query, category, sort, limit = 10, offset = 0 }, ctx) => {
         const api = await publicCaller(ctx);
+        const search = query?.trim() || undefined;
         const res = await api.learning.getArticles({
-            search: query?.trim() || undefined,
+            search,
             category,
-            sort,
+            sort: sort ?? (search ? 'relevance' : 'newest'),
             limit,
             offset,
         });

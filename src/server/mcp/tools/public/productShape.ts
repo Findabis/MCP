@@ -6,6 +6,7 @@ import { allergensFor, capsuleShellNote, chemotype } from '@/utils/allergens';
 import { getFormulationMedicalLabel } from '@/utils/formulations';
 import { plainText } from '@/utils/jsonLd/shared';
 import { productForm, publicProductImagePath } from '@/utils/productSeo';
+import { dosageWithoutClaims, withoutClaims } from './claims';
 
 /**
  * `get_product`'s typed answer, built field by field from the product page
@@ -102,9 +103,10 @@ export function toProductOutput(p: any, docs: any[], faqs: Faq[]): ProductOutput
         priceRange: priceRange(p),
         // The page's display rule: a ratio, never a pack the public would read as "on offer"
         oilFlowerEquivalence: p.category === 'OIL' ? '3ml of oil counts as 1g of flower against a prescription' : null,
-        description: plainText(p.description, 400) || null,
-        descriptionAiAssisted: Boolean(p.aiAssisted && plainText(p.description, 400)),
-        dosage: plainText(p.dosageInformation, 300) || null,
+        // Effect and medical claims out (claims.ts): Findabis publishes none for a product
+        description: withoutClaims(p.description, 400),
+        descriptionAiAssisted: Boolean(p.aiAssisted && withoutClaims(p.description, 400)),
+        dosage: dosageWithoutClaims(p.dosageInformation, 300),
         storage: plainText(p.storageInformation, 200) || null,
         // The public picture, generated mockups included — the page labels those itself
         image: siteUrl(publicProductImagePath(p.images)),

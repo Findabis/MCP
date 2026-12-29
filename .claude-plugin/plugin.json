@@ -1,6 +1,6 @@
 {
   "name": "findabis",
-  "version": "0.6.0",
+  "version": "0.10.0",
   "description": "Public directory of UK medical cannabis clinics, pharmacies, products, strains and brands, from the Findabis MCP server. Read-only, no login.",
   "author": {
     "name": "Findabis Ltd",

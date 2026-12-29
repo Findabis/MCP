@@ -1,4 +1,5 @@
 import { absoluteUrl } from '@/utils/jsonLd/shared';
+import { LISTING_SECTIONS, type ListingKind } from '@/utils/listingSections';
 
 /**
  * Links the public MCP hands a model. Absolute and canonical — built from
@@ -9,19 +10,24 @@ import { absoluteUrl } from '@/utils/jsonLd/shared';
  * Always the slug, never the row id: an id URL is not the canonical page and
  * leaks an identifier the tools otherwise never show. No slug, no link.
  */
-export type ListingKind = 'clinic' | 'pharmacy' | 'product' | 'strain' | 'brand';
+export type { ListingKind };
 
-const SECTION: Record<ListingKind, string> = {
-    clinic: 'clinics',
-    pharmacy: 'pharmacies',
-    product: 'products',
-    strain: 'strains',
-    brand: 'brands',
-};
+/** The kinds a client can attach by URI, `findabis://<kind>/{slug}` (server/mcp/templates) — the get_ tools' kinds */
+export const TEMPLATE_KINDS = [
+    'clinic',
+    'pharmacy',
+    'product',
+    'strain',
+    'brand',
+    'supplier',
+    'creator',
+] as const satisfies readonly ListingKind[];
+export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
+export const templateUri = (kind: TemplateKind) => `findabis://${kind}/{slug}`;
 
 export function pageUrl(kind: ListingKind, slug: string | null | undefined): string | null {
     const clean = slug?.trim();
-    return clean ? absoluteUrl(`/${SECTION[kind]}/${encodeURIComponent(clean)}`) : null;
+    return clean ? absoluteUrl(`/${LISTING_SECTIONS[kind]}/${encodeURIComponent(clean)}`) : null;
 }
 
 /** A site path or an already-absolute CDN URL (images, documents), as an absolute URL */

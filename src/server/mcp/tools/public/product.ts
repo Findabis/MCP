@@ -66,11 +66,7 @@ function render(o: ProductOutput): string {
 export const getProduct: PublicMcpTool = {
     ...toolCopy('get_product'),
     inputSchema: {
-        slug: z
-            .string()
-            .min(1)
-            .max(200)
-            .describe('The product page slug from find_products or search_directory, e.g. "demo-kush-t20-c1".'),
+        slug: z.string().min(1).max(200).describe('Product page slug.'),
     },
     outputSchema: productOutput,
     scopes: ['public'],

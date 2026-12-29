@@ -3,22 +3,10 @@ import { z } from 'zod';
 /** The most a list tool returns at once */
 export const MAX_LIMIT = 25;
 
-export const limitInput = z
-    .number()
-    .int()
-    .min(1)
-    .max(MAX_LIMIT)
-    .optional()
-    .describe(`How many to return, 1-${MAX_LIMIT}. Default 10.`);
+export const limitInput = z.number().int().min(1).max(MAX_LIMIT).optional().describe('Default 10.');
 
 /** Capped: a few pages in, a filter is the better answer than another page */
-export const offsetInput = z
-    .number()
-    .int()
-    .min(0)
-    .max(500)
-    .optional()
-    .describe('Skip this many results, for the next page (the answer says which offset comes next). Default 0.');
+export const offsetInput = z.number().int().min(0).max(500).optional().describe('Rows to skip.');
 
 /** The clinic and pharmacy tools read the directory a window of 60 rows at a time: `page` moves it, `offset` pages inside it */
 export const pageInput = z
@@ -27,9 +15,7 @@ export const pageInput = z
     .min(1)
     .max(50)
     .optional()
-    .describe(
-        'Which window of 60 directory rows to read; `offset` pages inside it. Default 1. The answer says when a later window exists.',
-    );
+    .describe('60-row window; the answer says when there is another.');
 
 /**
  * The public list procedures clamp `perPage` (products and brands to 12-60),

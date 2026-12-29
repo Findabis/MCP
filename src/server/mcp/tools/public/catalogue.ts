@@ -55,23 +55,19 @@ function productLine(r: z.infer<typeof productRow>): string {
 export const findProducts: PublicMcpTool = {
     ...toolCopy('find_products'),
     inputSchema: {
-        query: z
-            .string()
-            .max(120)
+        query: z.string().max(120).optional().describe('Product, brand or strain name.'),
+        category: z.enum(CATEGORIES).optional().describe('Dose form.'),
+        genetics: z.enum(GENETICS).optional().describe('Strain type.'),
+        sort: z
+            .enum(['name_asc', 'name_desc'])
             .optional()
-            .describe('Product, brand or strain name, e.g. "Pink Kush" or "Tilray". Omit to browse.'),
-        category: z.enum(CATEGORIES).optional().describe('Dose form. CARTRIDGE is a vape cartridge.'),
-        genetics: z
-            .enum(GENETICS)
-            .optional()
-            .describe("The strain type: Indica, Sativa or Hybrid (the product's own, else its primary strain's)."),
-        sort: z.enum(['name_asc', 'name_desc']).optional().describe('Alphabetical, name_asc (default) or name_desc.'),
+            .describe('Default closest match with `query`, else name_asc.'),
         limit: limitInput,
         offset: offsetInput,
     },
     outputSchema: productListOutput,
     scopes: ['public'],
-    handler: async ({ query, category, genetics, sort = 'name_asc', limit = 10, offset = 0 }, ctx) => {
+    handler: async ({ query, category, genetics, sort, limit = 10, offset = 0 }, ctx) => {
         const api = await publicCaller(ctx);
         const search = query?.trim() || undefined;
         const res = await readWindow<any>(offset, limit, (page, perPage) =>
@@ -79,7 +75,8 @@ export const findProducts: PublicMcpTool = {
                 search,
                 category,
                 strainType: genetics,
-                sort,
+                // The list's own default: A to Z, a search's closest match first. No payment moves a product (B5)
+                sort: sort ?? (search ? 'featured' : 'name_asc'),
                 page,
                 perPage,
                 countryCode: ctx.countryCode ?? 'GB',
@@ -108,26 +105,60 @@ function strainLine(r: z.infer<typeof strainRow>): string {
     return `${r.name}${r.genetics ? ` (${r.genetics})` : ''}${figures.length ? ` — ${figures.join(' · ')}` : ''}${linkLine(r.url)}`;
 }
 
+const percent = z.number().min(0).max(100).optional();
+/** A strain page's own vocabulary (terpenes, flavours): names or slugs, as the website's filters send them */
+const vocabulary = z.array(z.string().trim().min(2).max(40)).max(5).optional();
+
+/**
+ * The strain grid's own filters (`strainFilterSchema`): name, genetics, cannabinoid bounds, terpenes, flavours and
+ * whether any listed product is made from it. Never effects or symptoms: that would match a strain to a condition.
+ */
 export const findStrains: PublicMcpTool = {
     ...toolCopy('find_strains'),
     inputSchema: {
-        query: z.string().max(120).optional().describe('Strain name or nickname, e.g. "Gelato". Omit to browse.'),
-        genetics: z.enum(GENETICS).optional().describe('The strain type: Indica, Sativa or Hybrid.'),
+        query: z.string().max(120).optional().describe('Strain name or nickname.'),
+        genetics: z.enum(GENETICS).optional().describe('Strain type.'),
+        minThc: percent.describe('THC %, at least.'),
+        maxThc: percent.describe('THC %, at most.'),
+        minCbd: percent.describe('CBD %, at least.'),
+        maxCbd: percent.describe('CBD %, at most.'),
+        terpenes: vocabulary.describe('Has all of these terpenes, e.g. ["Myrcene"].'),
+        flavours: vocabulary.describe('Has all of these flavours.'),
+        hasProducts: z.boolean().optional().describe('Only strains a listed product is made from.'),
         limit: limitInput,
         offset: offsetInput,
     },
     outputSchema: strainListOutput,
     scopes: ['public'],
-    handler: async ({ query, genetics, limit = 10, offset = 0 }, ctx) => {
+    handler: async ({ query, genetics, limit = 10, offset = 0, ...filters }, ctx) => {
         const api = await publicCaller(ctx);
         const search = query?.trim() || undefined;
+        const { minThc, maxThc, minCbd, maxCbd, terpenes, flavours, hasProducts } = filters;
         const res = await readWindow<any>(offset, limit, (page, perPage) =>
-            api.strain.getPagedStrains({ search, genetics, sort: 'az', page, perPage }),
+            api.strain.getPagedStrains({
+                search,
+                genetics,
+                minThc,
+                maxThc,
+                minCbd,
+                maxCbd,
+                terpenes,
+                flavours,
+                hasProducts,
+                sort: search ? 'featured' : 'az',
+                page,
+                perPage,
+            }),
         );
         const results = res.items.map(toStrainRow);
         const total = res.total;
         return {
-            text: summarise(results.map(strainLine), total, 'Narrow with `query` or `genetics`.', offset),
+            text: summarise(
+                results.map(strainLine),
+                total,
+                'Narrow with `query`, `genetics` or a THC/CBD bound.',
+                offset,
+            ),
             structured: { results, total },
         };
     },

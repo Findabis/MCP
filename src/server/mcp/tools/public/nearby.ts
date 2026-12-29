@@ -17,14 +17,9 @@ export const nearInput = z
     .min(2)
     .max(NEAR_MAX_LENGTH)
     .optional()
-    .describe('A UK postcode, outcode or town, e.g. "M1 1AE", "LS6" or "Bristol". Sorts nearest first and adds miles.');
+    .describe('UK postcode or town; nearest first.');
 
-export const radiusInput = z
-    .number()
-    .positive()
-    .max(RADIUS_MAX_MILES)
-    .optional()
-    .describe('Only within this many miles of `near`. Ignored without `near`.');
+export const radiusInput = z.number().positive().max(RADIUS_MAX_MILES).optional().describe('Miles from `near`.');
 
 /** The directory groups an organisation's sites into one entry; the model wants the sites */
 export const sites = (items: any[]): any[] => items.flatMap((i) => (i.__grouped ? i.entities : [i]));

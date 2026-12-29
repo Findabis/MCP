@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import type { PublicMcpTool } from '@/server/mcp/registry';
 import { summarise } from '@/server/mcp/registry';
+import { closedLast } from '@/utils/permanentlyClosed';
+import { MATCH_SORT, type MatchSort } from '@/utils/searchOrder';
 import { publicCaller } from './caller';
-import { type ClinicRow, clinicLine, scenarioFor, toClinicRow } from './clinicRow';
+import { byRatingRow, type ClinicRow, clinicLine, scenarioFor, toClinicRow } from './clinicRow';
 import {
-    CONDITIONS,
     matchCondition,
     nearInput,
     nearNote,
@@ -33,43 +34,37 @@ const byFees = (desc: boolean) => (a: ClinicRow, b: ClinicRow) => {
     return desc ? b.firstYearClinicFees - a.firstYearClinicFees : a.firstYearClinicFees - b.firstYearClinicFees;
 };
 
+/** This tool's sorts the directory query does itself, over every clinic, not one window of them */
+const SERVER_SORT: Record<string, MatchSort | 'az' | 'za' | 'priceLowHigh' | 'priceHighLow' | 'rating'> = {
+    // A query with no sort asked for: the closest name first, ties A to Z, with no payment effect (utils/searchOrder)
+    closest: MATCH_SORT,
+    za: 'za',
+    cheapest: 'priceLowHigh',
+    dearest: 'priceHighLow',
+    rating: 'rating',
+};
+
 export const findClinics: PublicMcpTool = {
     ...toolCopy('find_clinics'),
     inputSchema: {
-        query: z.string().max(120).optional().describe('Clinic name, matched as text. For a place use `near`.'),
+        query: z.string().max(120).optional().describe('Clinic name.'),
         near: nearInput,
         radiusMiles: radiusInput,
         condition: z
             .string()
             .max(120)
             .optional()
-            .describe(
-                `Only clinics whose published policy lists this condition. One of: ${CONDITIONS.join('; ')}. A listed condition is the clinic's referral scope, never a statement that anyone qualifies.`,
-            ),
-        consultationType: z
-            .enum(MODES)
-            .optional()
-            .describe('Only clinics offering ONLINE (video), IN_PERSON or PHONE.'),
-        cqc: z.enum(CQC).optional().describe('CQC rating filter; GOOD_OR_BETTER keeps Good and Outstanding.'),
-        maxFirstConsultationFee: z
-            .number()
-            .positive()
-            .optional()
-            .describe('Only clinics whose first consultation costs at most this, in GBP.'),
-        acceptingPatients: z
-            .boolean()
-            .optional()
-            .describe("Only clinics showing 'Accepting patients' (an active published policy)."),
-        patientType: patientTypeEnum
-            .optional()
-            .describe(
-                'NEW_PATIENT, TRANSFER or ACTIVE_PATIENT. Drops clinics whose policy does not take it, and prices year one for that route.',
-            ),
+            .describe('A condition the clinic\'s policy lists, e.g. "chronic pain", "PTSD".'),
+        consultationType: z.enum(MODES).optional().describe('Consultation type.'),
+        cqc: z.enum(CQC).optional().describe('CQC rating.'),
+        maxFirstConsultationFee: z.number().positive().optional().describe('Max first-consultation fee, GBP.'),
+        acceptingPatients: z.boolean().optional().describe('Accepting patients only.'),
+        patientType: patientTypeEnum.optional().describe('Clinics taking this patient type; prices year one for it.'),
         sort: z
             .enum(['distance', 'az', 'za', 'cheapest', 'dearest', 'rating'])
             .optional()
             .describe(
-                'distance (default with `near`), az (default otherwise), za, cheapest / dearest by year-one clinic fees, rating.',
+                'cheapest/dearest = year-one clinic fees; rating = best reviewed first (average, then review count; unrated last). Default distance with `near`, closest match with `query`, else az.',
             ),
         limit: limitInput,
         offset: offsetInput,
@@ -83,12 +78,15 @@ export const findClinics: PublicMcpTool = {
         const limit = input.limit ?? 10;
         const offset = input.offset ?? 0;
         const page = input.page ?? 1;
-        const sort = input.sort ?? (near ? 'distance' : 'az');
+        const search = query?.trim() || undefined;
+        const sort = input.sort ?? (near ? 'distance' : search ? 'closest' : 'az');
         const condition = matchCondition(input.condition);
         const api = await publicCaller(ctx);
+        // Cheapest and dearest are the directory's own fee sorts, so the window holds the cheapest clinics of all, not
+        // the first 60 by name; the rows are then ordered by this tool's own fee rule. Near a place, distance decides.
         const res: any = await api.clinic.getPagedClinics({
-            sort: sort === 'za' ? 'za' : 'az',
-            search: query?.trim() || undefined,
+            sort: SERVER_SORT[sort] ?? 'az',
+            search,
             countryCode: ctx.countryCode ?? 'GB',
             perPage: WIDE_PAGE,
             page,
@@ -109,7 +107,10 @@ export const findClinics: PublicMcpTool = {
                     (r.initialConsultationFee ?? Infinity) <= maxFirstConsultationFee,
             );
         if (sort === 'cheapest' || sort === 'dearest') rows = [...rows].sort(byFees(sort === 'dearest'));
-        if (sort === 'rating') rows = [...rows].sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0));
+        // Near a place the query orders by distance; best rated then re-orders that nearby window
+        if (sort === 'rating' && near) rows = [...rows].sort(byRatingRow);
+        // Re-sorting a window must not lift a closed clinic above an open one (utils/permanentlyClosed)
+        rows = closedLast(rows);
         const results = rows.slice(offset, offset + limit);
         const notes = [
             nearNote(near, res.near),

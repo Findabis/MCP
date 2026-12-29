@@ -3,14 +3,14 @@ import { db } from '@/server/db';
 import type { PublicMcpTool } from '@/server/mcp/registry';
 import { McpToolError } from '@/server/mcp/registry';
 import { entityFaqs } from '@/server/utils/seoData';
-import { plainText } from '@/utils/jsonLd/shared';
 import { toSlug } from '@/utils/slug';
 import { publicCaller } from './caller';
+import { toPageFaqs } from './faqs';
 import {
     DAYS,
     type Hours,
     type ListingOutput,
-    listingOutput,
+    listingOutputFor,
     toBrandListing,
     toClinicListing,
     toPharmacyListing,
@@ -38,7 +38,7 @@ export const slugInput = z
     .max(200)
     .regex(/^[a-z0-9][a-z0-9-]*$/i, 'A page slug: letters, digits and hyphens')
     .refine((value) => !UUID.test(value), 'Pass the page slug, not an id')
-    .describe('The page slug from a find_* tool or search_directory, e.g. "green-leaf-clinic".');
+    .describe('Page slug.');
 
 /** The page's own procedure for each kind — what the public page itself renders */
 async function load(api: Api, kind: Kind, slug: string): Promise<any> {
@@ -60,17 +60,7 @@ async function faqsOf(api: Api, kind: Kind, id: unknown): Promise<Faq[]> {
             kind === 'strain'
                 ? ((await api.strain.getFAQs({ strainId: id, limit: 5 })).items ?? [])
                 : await entityFaqs(db, FAQ_ENTITY[kind] ?? '', id);
-        return rows.slice(0, 5).flatMap((f) =>
-            typeof f.question === 'string' && f.question
-                ? [
-                      {
-                          question: f.question,
-                          answer: plainText(String(f.answer ?? ''), 300) || '',
-                          aiAssisted: Boolean(f.aiAssisted),
-                      },
-                  ]
-                : [],
-        );
+        return toPageFaqs(rows);
     } catch {
         return [];
     }
@@ -120,6 +110,8 @@ function render(o: ListingOutput): string {
     const b = o.brand;
     const lines: (string | null | false | undefined)[] = [
         `${o.name} (${o.kind})`,
+        (c ?? p ?? b)?.permanentlyClosed &&
+            'PERMANENTLY CLOSED: Findabis has marked it permanently closed. Do not suggest it as somewhere to go or buy from.',
         c &&
             [c.address, c.cqcRating && `CQC ${c.cqcRating.toLowerCase().replace(/_/g, ' ')}`]
                 .filter(Boolean)
@@ -183,7 +175,7 @@ function listingTool(kind: Kind): PublicMcpTool {
     return {
         ...toolCopy(`get_${kind}`),
         inputSchema: { slug: slugInput },
-        outputSchema: listingOutput,
+        outputSchema: listingOutputFor[kind],
         scopes: ['public'],
         handler: async ({ slug }: { slug: string }, ctx) => {
             const api = await publicCaller(ctx);

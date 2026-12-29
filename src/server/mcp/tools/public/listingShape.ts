@@ -3,8 +3,10 @@ import { type ListingKind, pageUrl } from '@/server/mcp/links';
 import { productDisplayName } from '@/utils';
 import { plainText } from '@/utils/jsonLd/shared';
 import { percentRange } from '@/utils/percentRange';
+import { isPermanentlyClosed } from '@/utils/permanentlyClosed';
+import { withoutClaims } from './claims';
 import { toClinicRow } from './clinicRow';
-import { clinicRow, linkRow, pharmacyRow } from './outputs';
+import { clinicRow, linkRow, permanentlyClosed, pharmacyRow } from './outputs';
 import { toPharmacyRow } from './pharmacies';
 
 /**
@@ -71,10 +73,16 @@ const strainDetail = z.object({
     products: links.describe('Products made from this strain — names and pages only'),
 });
 
-const brandDetail = z.object({ city: text, postcode: text, country: text, website: text, products: links });
+const brandDetail = z.object({
+    city: text,
+    postcode: text,
+    country: text,
+    website: text,
+    products: links,
+    permanentlyClosed,
+});
 
-export const listingOutput = {
-    kind: z.enum(['clinic', 'pharmacy', 'strain', 'brand']),
+const listingBase = {
     name: z.string(),
     slug: z.string(),
     url: z.string().url().nullable(),
@@ -83,6 +91,11 @@ export const listingOutput = {
     faqs: faqs.describe(
         "The page's own FAQs, at most five; an answer is marked AI-assisted when the page labels it so",
     ),
+};
+
+export const listingOutput = {
+    kind: z.enum(['clinic', 'pharmacy', 'strain', 'brand']),
+    ...listingBase,
     clinic: clinicDetail.optional(),
     pharmacy: pharmacyDetail.optional(),
     strain: strainDetail.optional(),
@@ -90,6 +103,17 @@ export const listingOutput = {
 };
 
 export type ListingOutput = z.infer<z.ZodObject<typeof listingOutput>>;
+
+/**
+ * What each get_ tool advertises: the shared fields and its own kind's detail only. One schema naming all four details
+ * cost every client 40 KB of tools/list (docs/MCP_INTELLIGENCE_PLAN.md "Next" item 2); each answer fills just its own.
+ */
+export const listingOutputFor = {
+    clinic: { kind: z.literal('clinic'), ...listingBase, clinic: clinicDetail },
+    pharmacy: { kind: z.literal('pharmacy'), ...listingBase, pharmacy: pharmacyDetail },
+    strain: { kind: z.literal('strain'), ...listingBase, strain: strainDetail },
+    brand: { kind: z.literal('brand'), ...listingBase, brand: brandDetail },
+} satisfies Record<ListingOutput['kind'], z.ZodRawShape>;
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const int = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) ? v : null);
@@ -116,13 +140,17 @@ function priceList(pricing: Record<string, unknown> | null | undefined): Record<
     return out;
 }
 
+/** A strain's or brand's description loses its effect and medical claims (claims.ts); a provider's is its own words */
+const describe = (kind: ListingOutput['kind'], r: any) =>
+    kind === 'strain' || kind === 'brand' ? withoutClaims(r.description, 500) : plainText(r.description, 500) || null;
+
 const base = (kind: ListingOutput['kind'], r: any) => ({
     kind,
     name: String(r.name ?? ''),
     slug: String(r.slug),
     url: pageUrl(kind, r.slug),
-    description: plainText(r.description, 500) || null,
-    descriptionAiAssisted: Boolean(r.aiAssisted && plainText(r.description, 500)),
+    description: describe(kind, r),
+    descriptionAiAssisted: Boolean(r.aiAssisted && describe(kind, r)),
     // The handler fills these from the page's FAQ table; the shape itself reads one row
     faqs: [],
 });
@@ -212,6 +240,7 @@ export function toBrandListing(b: any): ListingOutput {
             country: str(b.country?.name),
             website: str(b.website),
             products: linkTo('product', b.catalogProducts, (p) => productDisplayName(p)),
+            permanentlyClosed: isPermanentlyClosed(b),
         },
     };
 }

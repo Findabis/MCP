@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server';
 import type { z } from 'zod';
 import { decodeEntities } from '@/utils/searchText';
 
@@ -19,7 +20,7 @@ export type McpScope = 'public' | 'entity:read' | 'entity:write' | 'agent';
  * at /.well-known/mcp/server.json — three places that must never disagree.
  * A bump means a re-publish to the registry (docs/MCP_PLAN.md, the end).
  */
-export const MCP_SERVER_VERSION = '0.6.0';
+export const MCP_SERVER_VERSION = '0.10.0';
 
 export type McpTool = {
     name: string;
@@ -67,6 +68,23 @@ export type McpCallContext = {
  * names the database host.
  */
 export class McpToolError extends Error {}
+
+/** A Prisma client error, by name: no runtime import of the client into this module */
+const isPrismaError = (error: unknown) => error instanceof Error && /^Prisma(Client)?[A-Z]/.test(error.name ?? '');
+
+/**
+ * The words a failed call may show the model: an `McpToolError`'s, or a `TRPCError` a procedure raised on purpose
+ * (NOT_FOUND, BAD_REQUEST, FORBIDDEN, TOO_MANY_REQUESTS…). A server-side caller wraps ANY thrown error as
+ * INTERNAL_SERVER_ERROR with the original message — "Can't reach database server at …:5432" — so that code, and
+ * anything a Prisma error caused, is "unexpected error" (audit of 2026-11-24).
+ */
+export function toolErrorReason(error: unknown): string {
+    if (error instanceof McpToolError) return error.message;
+    if (error instanceof TRPCError && error.code !== 'INTERNAL_SERVER_ERROR' && !isPrismaError(error.cause)) {
+        return error.message;
+    }
+    return 'unexpected error';
+}
 
 /**
  * Wrap a tool's text for the MCP content envelope. Names are stored as

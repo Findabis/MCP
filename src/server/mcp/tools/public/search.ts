@@ -5,10 +5,12 @@ import { productDisplayName } from '@/utils';
 import { plainText } from '@/utils/jsonLd/shared';
 import { publicCaller } from './caller';
 import { money, num, str } from './clinicRow';
-import { searchOutput, type searchRow } from './outputs';
+import { typeWords } from './makerShape';
+import { SUPPLIER_TYPES, searchOutput, type searchRow } from './outputs';
 import { toolCopy } from './summary';
 
 type Row = z.infer<typeof searchRow>;
+type SupplierType = (typeof SUPPLIER_TYPES)[number];
 type Card = Record<string, any>;
 
 /**
@@ -32,7 +34,11 @@ const fee = (v: unknown) => {
 };
 const percent = (label: string, v: unknown) => (num(v) ? `${label} ${num(v)}%` : null);
 const count = (n: unknown) => (typeof n === 'number' ? `${n} product${n === 1 ? '' : 's'}` : null);
-const slugOf = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+/** A directory card falls back to its row id where it has no slug: an id is never a slug or a page (links.ts) */
+const ID_SHAPED = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const slugOf = (v: unknown) => (typeof v === 'string' && v.trim() && !ID_SHAPED.test(v.trim()) ? v.trim() : null);
+const supplierRoles = (types: unknown) =>
+    Array.isArray(types) ? typeWords(types.filter((t): t is SupplierType => SUPPLIER_TYPES.includes(t))) || null : null;
 
 type Section = {
     key: string;
@@ -102,6 +108,25 @@ const SECTIONS: Section[] = [
         summary: (c) => facts([str(c.country?.name), count(c._count?.catalogProducts)]),
     },
     {
+        key: 'suppliers',
+        kind: 'supplier',
+        label: 'Suppliers',
+        name: named,
+        url: (c) => pageUrl('supplier', c.slug),
+        // The /suppliers card: its roles, where it is, and its public product count; never stock or prices
+        summary: (c) =>
+            facts([supplierRoles(c.types), str(c.city), str(c.country?.name), count(c._count?.catalogProducts)]),
+    },
+    {
+        key: 'creators',
+        kind: 'creator',
+        label: 'Creators',
+        name: named,
+        url: (c) => pageUrl('creator', c.slug),
+        // A person: a town and a country at most, as the /creators card shows (shapes/creator)
+        summary: (c) => facts(['content creator', str(c.city), str(c.country?.name)]),
+    },
+    {
         key: 'blog',
         kind: 'article',
         label: 'Articles',
@@ -113,7 +138,7 @@ const SECTIONS: Section[] = [
 ];
 
 const NEXT =
-    '\nNext: get_<kind> slug=<slug> for one in full (get_clinic, get_pharmacy, get_product, get_strain, get_brand, get_article).';
+    '\nNext: get_<kind> slug=<slug> for one in full (get_clinic, get_pharmacy, get_product, get_strain, get_brand, get_supplier, get_creator, get_article).';
 
 const line = (r: Row) =>
     `  ${r.name}${r.slug ? ` [slug: ${r.slug}]` : ''}${r.summary ? ` — ${r.summary}` : ''}${r.url ? `\n    ${r.url}` : ''}`;
@@ -121,8 +146,8 @@ const line = (r: Row) =>
 export const searchAll: PublicMcpTool = {
     ...toolCopy('search_directory'),
     inputSchema: {
-        query: z.string().min(2).max(120).describe('What to look for: a name, brand, strain, town or postcode.'),
-        limit: z.number().int().min(1).max(20).optional().describe('Most results per kind, 1-20. Default 8.'),
+        query: z.string().min(2).max(120).describe('A name, town or postcode.'),
+        limit: z.number().int().min(1).max(20).optional().describe('Per kind. Default 8.'),
     },
     outputSchema: searchOutput,
     scopes: ['public'],
@@ -135,13 +160,16 @@ export const searchAll: PublicMcpTool = {
         });
         const results: Row[] = SECTIONS.flatMap((section) => {
             const cards = res[section.key];
-            return (Array.isArray(cards) ? (cards as Card[]) : []).slice(0, limit).map((card) => ({
-                kind: section.kind,
-                name: section.name(card),
-                slug: slugOf(card.slug),
-                url: section.url(card),
-                summary: section.summary(card),
-            }));
+            return (Array.isArray(cards) ? (cards as Card[]) : []).slice(0, limit).map((card) => {
+                const slug = slugOf(card.slug);
+                return {
+                    kind: section.kind,
+                    name: section.name(card),
+                    slug,
+                    url: slug ? section.url(card) : null,
+                    summary: section.summary(card),
+                };
+            });
         });
         const parts = SECTIONS.map(({ kind, label }) => {
             const rows = results.filter((r) => r.kind === kind);

@@ -2,8 +2,10 @@ import { z } from 'zod';
 import { linkLine, pageUrl } from '@/server/mcp/links';
 import type { PublicMcpTool } from '@/server/mcp/registry';
 import { summarise } from '@/server/mcp/registry';
+import { closedLast, isPermanentlyClosed } from '@/utils/permanentlyClosed';
+import { MATCH_SORT } from '@/utils/searchOrder';
 import { publicCaller } from './caller';
-import { place, ratingOf, stars, str } from './clinicRow';
+import { byRatingRow, closedMark, place, ratingOf, stars, str } from './clinicRow';
 import { nearInput, nearNote, pastWideRead, radiusInput, sites, WIDE_PAGE, windowNote } from './nearby';
 import { pharmacyListOutput, type pharmacyRow } from './outputs';
 import { limitInput, offsetInput, pageInput } from './paging';
@@ -22,28 +24,28 @@ export function toPharmacyRow(p: any): PharmacyRow {
         offersDelivery: Boolean(p.offersDelivery),
         offersCollection: Boolean(p.offersCollection),
         rating: ratingOf(p),
+        permanentlyClosed: isPermanentlyClosed(p),
     };
 }
 
 export const pharmacyLine = (r: PharmacyRow) =>
-    `${r.name}${r.slug ? ` [slug: ${r.slug}]` : ''} — ${place(r)}${stars(r)}${r.offersDelivery ? ' · delivers' : ''}${r.offersCollection ? ' · collection' : ''}${linkLine(r.url)}`;
+    `${r.name}${closedMark(r)}${r.slug ? ` [slug: ${r.slug}]` : ''} — ${place(r)}${stars(r)}${r.offersDelivery ? ' · delivers' : ''}${r.offersCollection ? ' · collection' : ''}${linkLine(r.url)}`;
 
 export const findPharmacies: PublicMcpTool = {
     ...toolCopy('find_pharmacies'),
     inputSchema: {
-        query: z.string().max(120).optional().describe('Pharmacy name, matched as text. For a place use `near`.'),
+        query: z.string().max(120).optional().describe('Pharmacy name.'),
         near: nearInput,
         radiusMiles: radiusInput,
-        delivers: z.boolean().optional().describe('Only pharmacies that deliver (most dispense UK-wide by post).'),
-        collection: z.boolean().optional().describe('Only pharmacies offering in-person collection.'),
-        minRating: z
-            .enum(['3_plus', '4_plus'])
-            .optional()
-            .describe('Only pharmacies with patient reviews averaging 3+ or 4+.'),
+        delivers: z.boolean().optional().describe('Delivers only.'),
+        collection: z.boolean().optional().describe('Collection only.'),
+        minRating: z.enum(['3_plus', '4_plus']).optional().describe('Minimum review average.'),
         sort: z
             .enum(['distance', 'az', 'za', 'city', 'rating'])
             .optional()
-            .describe('distance (default with `near`), az (default otherwise), za, city, rating.'),
+            .describe(
+                'rating = best reviewed first (average, then review count; unrated last). Default distance with `near`, closest match with `query`, else az.',
+            ),
         limit: limitInput,
         offset: offsetInput,
         page: pageInput,
@@ -54,14 +56,16 @@ export const findPharmacies: PublicMcpTool = {
         { query, near, radiusMiles, delivers, collection, minRating, sort, limit = 10, offset = 0, page = 1 },
         ctx,
     ) => {
-        const order = sort ?? (near ? 'distance' : 'az');
+        const search = query?.trim() || undefined;
+        const order = sort ?? (near ? 'distance' : search ? MATCH_SORT : 'az');
         const api = await publicCaller(ctx);
         const res: any = await api.pharmacy.getPagedPharmacies({
-            search: query?.trim() || undefined,
+            search,
             countryCode: ctx.countryCode ?? 'GB',
             perPage: WIDE_PAGE,
             page,
-            sort: order === 'za' || order === 'city' ? order : 'az',
+            // Rating is the directory's own sort over every pharmacy (owner 2026-12-09), not one window of them
+            sort: order === 'distance' ? 'az' : order,
             ...(near ? { near, radius: radiusMiles } : {}),
             ...(delivers ? { hasDelivery: true } : {}),
             ...(minRating ? { rating: minRating } : {}),
@@ -69,7 +73,10 @@ export const findPharmacies: PublicMcpTool = {
         let rows = sites(res.items ?? [])
             .map(toPharmacyRow)
             .filter((r) => !collection || r.offersCollection);
-        if (order === 'rating') rows = [...rows].sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0));
+        // Near a place the query orders by distance; best rated then re-orders that nearby window
+        if (order === 'rating' && near) rows = [...rows].sort(byRatingRow);
+        // Re-sorting a window must not lift a closed pharmacy above an open one (utils/permanentlyClosed)
+        rows = closedLast(rows);
         const results = rows.slice(offset, offset + limit);
         const note =
             [nearNote(near, res.near), windowNote(Number(res.total ?? 0), page, 'pharmacies')]

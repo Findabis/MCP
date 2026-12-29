@@ -18,6 +18,11 @@ const rating = z
     .object({ average: z.number(), count: z.number().int() })
     .nullable()
     .describe('Published patient reviews; null when there are none');
+export const permanentlyClosed = z
+    .boolean()
+    .describe(
+        'Findabis has marked it permanently closed: still listed so a search for it finds it, but never suggest it as somewhere to go or buy from. Closed listings come after every open one',
+    );
 
 /** The envelope every list tool shares: a short slice and how much it left */
 const list = <T extends z.ZodTypeAny>(row: T) => ({
@@ -51,6 +56,7 @@ export const clinicRow = z.object({
         .array(patientTypeEnum)
         .nullable()
         .describe('Patient types the published policy takes; null when the clinic publishes no policy'),
+    permanentlyClosed,
 });
 
 export const pharmacyRow = z.object({
@@ -63,6 +69,7 @@ export const pharmacyRow = z.object({
     offersDelivery: z.boolean(),
     offersCollection: z.boolean(),
     rating,
+    permanentlyClosed,
 });
 
 export const productRow = z.object({
@@ -100,17 +107,46 @@ export const brandRow = z.object({
         .number()
         .int()
         .describe('Products of this brand listed on Findabis (approved and not withdrawn); a count, never stock'),
+    permanentlyClosed,
+});
+
+/** What a supplier does in the supply chain, as /suppliers files them */
+export const SUPPLIER_TYPES = ['CULTIVATOR', 'IMPORTER', 'MANUFACTURER', 'PACKAGER', 'DISTRIBUTOR'] as const;
+
+export const supplierRow = z.object({
+    name: z.string(),
+    slug: z.string().nullable(),
+    url,
+    types: z.array(z.enum(SUPPLIER_TYPES)),
+    city: z.string().nullable(),
+    country: z.string().nullable(),
+    website: z.string().nullable(),
+    productCount: z
+        .number()
+        .int()
+        .describe('Approved products it supplies on Findabis, as the /suppliers card counts them; never stock'),
+    permanentlyClosed,
+});
+
+/** A content creator's card: a person, so a town and a country at most (shapes/creator) */
+export const creatorRow = z.object({
+    name: z.string(),
+    slug: z.string().nullable(),
+    url,
+    city: z.string().nullable(),
+    country: z.string().nullable(),
+    permanentlyClosed,
 });
 
 export const searchRow = z.object({
-    kind: z.enum(['clinic', 'pharmacy', 'product', 'strain', 'brand', 'article']),
+    kind: z.enum(['clinic', 'pharmacy', 'product', 'strain', 'brand', 'supplier', 'creator', 'article']),
     name: z.string(),
     slug: z.string().nullable(),
     url,
     summary: z
         .string()
         .nullable()
-        .describe('One line of public facts: town, services, fees, dose form, strength, genetics or country'),
+        .describe('One line of public facts: town, services, fees, dose form, strength, genetics, roles or country'),
 });
 
 export const clinicListOutput = list(clinicRow);
@@ -118,6 +154,8 @@ export const pharmacyListOutput = list(pharmacyRow);
 export const productListOutput = list(productRow);
 export const strainListOutput = list(strainRow);
 export const brandListOutput = list(brandRow);
+export const supplierListOutput = list(supplierRow);
+export const creatorListOutput = list(creatorRow);
 export const searchOutput = { results: z.array(searchRow) };
 
 /** A named link — a partner, a lineage parent, a product made from a strain */

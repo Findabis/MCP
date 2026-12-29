@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { linkLine, pageUrl } from '@/server/mcp/links';
 import type { PublicMcpTool } from '@/server/mcp/registry';
 import { summarise } from '@/server/mcp/registry';
+import { isPermanentlyClosed } from '@/utils/permanentlyClosed';
+import { MATCH_SORT } from '@/utils/searchOrder';
 import { publicCaller } from './caller';
 import { CATEGORIES } from './catalogue';
+import { closedMark } from './clinicRow';
 import { brandListOutput, type brandRow } from './outputs';
 import { limitInput, offsetInput, readWindow } from './paging';
 import { toolCopy } from './summary';
@@ -21,33 +24,33 @@ export function toBrandRow(b: any): BrandRow {
         country: str(b.country?.name),
         website: str(b.website),
         productCount: Number(b._count?.catalogProducts ?? 0),
+        permanentlyClosed: isPermanentlyClosed(b),
     };
 }
 
 const brandLine = (r: BrandRow) =>
-    `${r.name}${r.slug ? ` [slug: ${r.slug}]` : ''} — ${[r.city, r.country].filter(Boolean).join(', ') || 'location not published'} · ${r.productCount} product${r.productCount === 1 ? '' : 's'}${linkLine(r.url)}`;
+    `${r.name}${closedMark(r)}${r.slug ? ` [slug: ${r.slug}]` : ''} — ${[r.city, r.country].filter(Boolean).join(', ') || 'location not published'} · ${r.productCount} product${r.productCount === 1 ? '' : 's'}${linkLine(r.url)}`;
 
 export const findBrands: PublicMcpTool = {
     ...toolCopy('find_brands'),
     inputSchema: {
-        query: z.string().max(120).optional().describe('Brand name, matched as text. Omit to browse.'),
-        category: z
-            .enum(CATEGORIES)
-            .optional()
-            .describe('Only brands with a listed product in this dose form. CARTRIDGE is a vape cartridge.'),
-        // Never the website's Featured order: that puts sponsoring brands first, and a model would read it as a ranking
+        query: z.string().max(120).optional().describe('Brand name.'),
+        category: z.enum(CATEGORIES).optional().describe('Makes this dose form.'),
+        // Never the website's Featured order: that puts sponsoring brands first, and a model would read it as a ranking.
+        // A query's default is the closest name, ties A to Z, with no payment effect (utils/searchOrder MATCH_SORT)
         sort: z
             .enum(['name_asc', 'name_desc', 'products_desc'])
             .optional()
-            .describe('name_asc (default), name_desc, or products_desc (most listed products first).'),
+            .describe('Default closest match with `query`, else name_asc.'),
         limit: limitInput,
         offset: offsetInput,
     },
     outputSchema: brandListOutput,
     scopes: ['public'],
-    handler: async ({ query, category, sort = 'name_asc', limit = 10, offset = 0 }, ctx) => {
+    handler: async ({ query, category, sort: asked, limit = 10, offset = 0 }, ctx) => {
         const api = await publicCaller(ctx);
         const search = query?.trim() || undefined;
+        const sort = asked ?? (search ? MATCH_SORT : 'name_asc');
         const res = await readWindow<any>(offset, limit, (page, perPage) =>
             api.brand.getPagedBrands({ search, category, sort, page, perPage }),
         );

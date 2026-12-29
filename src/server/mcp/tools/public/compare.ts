@@ -63,25 +63,17 @@ const orNone = (v: number | null) => (v == null ? 'not published' : money(v));
 export const compareProviders: PublicMcpTool = {
     ...toolCopy('compare_providers'),
     inputSchema: {
-        kind: z.enum(['clinic', 'pharmacy']).describe('Compare clinics or pharmacies (not both at once).'),
-        slugs: z.array(slugInput).min(2).max(6).describe('2-6 page slugs from find_clinics / find_pharmacies.'),
-        patientType: patientTypeEnum
-            .optional()
-            .describe('Clinics: price year one as NEW_PATIENT (default), TRANSFER or ACTIVE_PATIENT.'),
-        followUpsPerYear: z
-            .number()
-            .int()
-            .min(0)
-            .max(24)
-            .optional()
-            .describe('Clinics: follow-up consultations a year. Default 4.'),
+        kind: z.enum(['clinic', 'pharmacy']).describe('What the slugs are.'),
+        slugs: z.array(slugInput).min(2).max(6).describe('2-6 slugs.'),
+        patientType: patientTypeEnum.optional().describe('Clinics: year-one pricing route. Default NEW_PATIENT.'),
+        followUpsPerYear: z.number().int().min(0).max(24).optional().describe('Clinics: follow-ups a year. Default 4.'),
         prescriptionsPerYear: z
             .number()
             .int()
             .min(0)
             .max(24)
             .optional()
-            .describe('Clinics: repeat prescriptions a year. Default 12.'),
+            .describe('Clinics: prescriptions a year. Default 12.'),
     },
     outputSchema,
     scopes: ['public'],
