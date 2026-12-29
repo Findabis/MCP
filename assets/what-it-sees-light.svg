@@ -14,11 +14,12 @@
 <text x="104" y="244" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">Products: dose form, THC and CBD, contents and allergens,</text>
 <text x="104" y="266" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">leaflets, the latest published UK price</text>
 <text x="80" y="300" font-size="15" fill="#01c7a4" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="700">✓</text>
-<text x="104" y="300" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">Strains, brands, suppliers and creators, the travel guide,</text>
-<text x="104" y="322" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">cited explainers, and the directory’s counts</text>
-<text x="80" y="356" font-size="15" fill="#01c7a4" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="700">✓</text>
-<text x="104" y="356" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">The comparison pages, the clinic fees guide, the statistics</text>
-<text x="104" y="378" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">page, and the guides and free tools</text>
+<text x="104" y="300" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">Strains, brands, suppliers and creators, UK events to come,</text>
+<text x="104" y="322" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">the travel guide, cited explainers, and the directory’s</text>
+<text x="104" y="344" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">counts</text>
+<text x="80" y="378" font-size="15" fill="#01c7a4" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="700">✓</text>
+<text x="104" y="378" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">The comparison pages, the clinic fees guide, the statistics</text>
+<text x="104" y="400" font-size="15.5" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">page, and the guides and free tools</text>
 <circle cx="684" cy="126" r="7" fill="#d6452a"/>
 <text x="700" y="131" font-size="18" fill="#090909" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-weight="700">It never sees or does</text>
 <text x="700" y="152" font-size="12.5" fill="#4a5451" text-anchor="start" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">no account, no key, no writes</text>

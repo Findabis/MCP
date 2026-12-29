@@ -22,7 +22,7 @@ The server is hosted. Nothing to install, no API key, no sign-in. Add it as a re
 { "mcpServers": { "findabis": { "url": "https://findabis.com/api/mcp" } } }
 ```
 
-Transport is streamable HTTP. All 31 tools are read-only (`readOnlyHint: true`) and return public data only.
+Transport is streamable HTTP. All 33 tools are read-only (`readOnlyHint: true`) and return public data only.
 
 ## Pick the tool
 
@@ -43,6 +43,7 @@ Transport is streamable HTTP. All 31 tools are read-only (`readOnlyHint: true`) 
 | Taking a prescription abroad | `get_travel_rules` with the country | Quote the rule with its sources and the date checked; it is not legal advice |
 | How prescribing works, records, costs, driving, work and drug tests, changing clinic or pharmacy, shortages, complaints | `explain_topic` with the topic | Quote it with its sources rather than answering from memory |
 | "How many clinics are there?", "what does a first consultation usually cost?" | `get_directory_facts` | `get_statistics` for the breakdown: by nation, fee medians, products by form, strains, growth |
+| "What events are on?", "is there a patient day near me?", "when is X?" | `find_events` (`query`, `audience`, `format`, `from`, `to`), then `get_event` with its slug | Only events still to come. Give the day, who it is for and the organiser's booking page, with `checkedOn`. Findabis runs no event and sells no ticket: never say a place is booked |
 | "What's new?", "what changed this week?" | `whats_new` (`days`, `kind`) | It says that a page changed, never what changed |
 | "Is there a calculator / checklist / letter for this?", "where is the guide to…" | `find_guides` | Give the page. The tools run in the person's browser: never invent their result |
 | "How do I list my clinic / pharmacy / brand?", "how do I become a creator?" | `how_to_join` with the kind | Quote the steps and link the page to apply on. You cannot apply for anyone |

@@ -3,7 +3,16 @@
 Versions match the `version` the server reports in its handshake and on its
 [registry card](https://findabis.com/.well-known/mcp/server.json).
 
-## 0.9.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
+## 0.10.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
+
+- New `find_events`: UK medical cannabis events still to come (patient days, clinical conferences, industry
+  meetings), soonest first, by words, audience, format or dates — who each is for, the day, the venue, the price and
+  the organiser's own booking page. Findabis runs none of them and sells no ticket.
+- New `get_event`: one event in full — what it is, who may come, the address, times, every ticket, the organiser and
+  where to book, with the date the facts were read. Says when an event is over.
+- `whats_new` lists events to come that were added or changed (`kind: "event"`).
+
+## 0.9.0 — 2026-12
 
 - New `compare_listings`: two clinics, pharmacies, strains, brands or suppliers as their Findabis comparison page
   states them — the difference in short, the fact tables, a few questions and the page to cite. Facts only, no
@@ -22,7 +31,7 @@ Versions match the `version` the server reports in its handshake and on its
   clinics or pharmacies and a person's own year.
 - README and pictures redrawn for 31 tools.
 
-## 0.8.0 — 2026-12 (draft: the owner signs the copy before `scripts/release.sh`)
+## 0.8.0 — 2026-12
 
 - New `find_appointments`: the next free first-consultation times at up to six clinics, by name or nearest to a place,
   from each clinic page's own diary. Times and type only. Says whether new patients can book directly or the clinic
@@ -36,7 +45,7 @@ Versions match the `version` the server reports in its handshake and on its
 - Claude Code plugin: `/plugin install findabis --marketplace Findabis/MCP` adds the server and the six skills
   (`.claude-plugin/`, `.mcp.json`).
 
-## 0.7.0 — 2026-11 (draft: the owner signs the copy before `scripts/release.sh`)
+## 0.7.0 — 2026-11
 
 - New `find_suppliers` and `get_supplier`: the cultivators, manufacturers and distributors listed on Findabis — roles,
   location, brands and product count, in name order (never by sponsorship). No stock or wholesale prices.

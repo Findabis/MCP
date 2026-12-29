@@ -305,6 +305,8 @@ TOOLS = [
     ('get_article', '“Read me that article.”', 'The article as plain text, with byline, dates and page link'),
     ('find_provider_articles', '“What does a clinic say about a first consultation?”', 'Articles clinics and pharmacies publish on their own sites, to cite'),
     ('get_provider_article', '“Read me that clinic’s article.”', 'The article as plain text, with the business and the page on its own site'),
+    ('find_events', '“Are there any patient events in the UK this spring?”', 'Events still to come, soonest first: who each is for, the day, the venue, the price and the organiser’s booking page'),
+    ('get_event', '“What does a ticket cost, and who can come?”', 'One event in full: the address, times, every ticket, the organiser and where to book — Findabis sells no ticket'),
     ('compare_providers', '“Which of these three is cheapest in year one?”', 'Two to six clinics or pharmacies side by side, services only'),
     ('compare_listings', '“How do these two clinics differ?”', 'The comparison page as data: the difference in short, the fact tables and the page to cite — no winner'),
     ('find_comparisons', '“What is this clinic best set beside?”', 'Listings of the same kind closest in stated facts, each pair with its page — never a ranking'),
@@ -319,15 +321,16 @@ TOOLS = [
     ('find_guides', '“Is there a tool that writes a records request?”', 'The guide or free tool for a job, with its page — the tools run in your own browser'),
     ('how_to_join', '“How do I become a creator on Findabis?”', 'Who can apply, the steps, the cost and the page to apply on — it applies for no one'),
 ]
-NEW_TOOLS = {'compare_listings', 'find_comparisons', 'get_clinic_fees', 'get_statistics', 'find_guides', 'how_to_join'}
-NEW_IN = '0.9.0'
+NEW_TOOLS = {'find_events', 'get_event'}
+NEW_IN = '0.10.0'
+NEW_COUNT = {2: 'two', 6: 'six'}[len(NEW_TOOLS)]
 
 
 def pick_a_tool(theme):
     t = THEMES[theme]
     rows = (len(TOOLS) + 1) // 2
     h = 120 + rows * 128 + 96
-    s = Svg(t, h, f'The {len(TOOLS)} Findabis tools, each with the question it answers and what it returns; the six added in {NEW_IN} are marked New')
+    s = Svg(t, h, f'The {len(TOOLS)} Findabis tools, each with the question it answers and what it returns; the {NEW_COUNT} added in {NEW_IN} are marked New')
     title(s, 48, 60, 'Which tool answers what', 'Your assistant chooses these itself. This is what each one is for, and what it gives back.', 28)
     w, ch = 580, 116
     for i, (name, q, r) in enumerate(TOOLS):
@@ -393,7 +396,7 @@ def what_it_sees(theme):
     s.text(96, 152, 'public information only: what findabis.com already shows, and cited explainers', 12.5, t['muted'])
     sees = ['Clinics and pharmacies: fees, consultation types, next free times, delivery, CQC and GPhC records, FAQs, hours',
             'Products: dose form, THC and CBD, contents and allergens, leaflets, the latest published UK price',
-            'Strains, brands, suppliers and creators, the travel guide, cited explainers, and the directory’s counts',
+            'Strains, brands, suppliers and creators, UK events to come, the travel guide, cited explainers, and the directory’s counts',
             'The comparison pages, the clinic fees guide, the statistics page, and the guides and free tools']
     yy = 188
     for item in sees:
@@ -417,15 +420,15 @@ def what_it_sees(theme):
     return s
 
 
-# ---------------------------------------------------------------- 6. new in 0.9
+# ---------------------------------------------------------------- 6. new in 0.10
 # kind, heading, text (four lines at most), tools, the chip beside the heading
 WHATS_NEW = [
-    ('compare', 'Side by side', 'Two clinics, pharmacies, strains, brands or suppliers as their comparison page states them: the difference in short and the fact tables. No winner is named.', 'compare_listings · find_comparisons', 'New'),
-    ('fees', 'The clinic fees guide', 'Every fee each clinic publishes, a first, second and third year, reduced-fee schemes and recent fee changes. Clinic fees only, never a medicine price.', 'get_clinic_fees', 'New'),
-    ('figures', 'The UK in numbers', 'The statistics page as tables: clinics and pharmacies by nation, fee medians, products by form and THC band, strains, growth by month. Free to cite.', 'get_statistics', 'New'),
-    ('guides', 'Guides and free tools', 'The right page for a job: a calculator, a checklist or a letter that runs in your own browser. The assistant gives the page, never a made-up result.', 'find_guides', 'New'),
-    ('join', 'Joining Findabis', 'How a clinic, pharmacy, brand or supplier gets listed, and how a patient becomes a creator: who can apply, the steps and the page. It applies for no one.', 'how_to_join', 'New'),
-    ('times', 'Free times and changes', 'The next free consultation times at up to six clinics, and the pages added or changed in the last 30 days. Booking stays on the clinic’s page.', 'find_appointments · whats_new', '0.8.0'),
+    ('events', 'UK events', 'Patient days, conferences and industry meetings still to come, soonest first: who each is for, the day, the venue, the price and the organiser’s page to book on.', 'find_events · get_event', 'New'),
+    ('compare', 'Side by side', 'Two clinics, pharmacies, strains, brands or suppliers as their comparison page states them: the difference in short and the fact tables. No winner is named.', 'compare_listings · find_comparisons', '0.9.0'),
+    ('fees', 'The clinic fees guide', 'Every fee each clinic publishes, a first, second and third year, reduced-fee schemes and recent fee changes. Clinic fees only, never a medicine price.', 'get_clinic_fees', '0.9.0'),
+    ('figures', 'The UK in numbers', 'The statistics page as tables: clinics and pharmacies by nation, fee medians, products by form and THC band, strains, growth by month. Free to cite.', 'get_statistics', '0.9.0'),
+    ('guides', 'Guides and free tools', 'The right page for a job: a calculator, a checklist or a letter that runs in your own browser. The assistant gives the page, never a made-up result.', 'find_guides', '0.9.0'),
+    ('join', 'Joining Findabis', 'How a clinic, pharmacy, brand or supplier gets listed, and how a patient becomes a creator: who can apply, the steps and the page. It applies for no one.', 'how_to_join', '0.9.0'),
 ]
 
 
@@ -442,6 +445,14 @@ def new_drawing(s, kind, px, py, pw):
             s.text(px + 16, yy, label, 11, t['muted'], mono=True)
             s.skeleton(px + 104, yy - 9, 70 + i * 12, 10)
             s.skeleton(px + 220, yy - 9, 88 - i * 14, 10)
+    elif kind == 'events':
+        for i, (day, month, who) in enumerate([('25', 'Feb', 'For patients'), ('10', 'Mar', 'For clinicians'), ('23', 'Jun', 'Industry')]):
+            yy = py + 10 + i * 26
+            s.rect(px + 16, yy, 56, 22, 5, t['skel'], t['skel_o'] + .1)
+            s.text(px + 44, yy + 15, f'{day} {month}', 10.5, mono=True, anchor='middle', bold=True)
+            s.skeleton(px + 82, yy + 6, 88, 10)
+            s.chip(px + 182, yy, who, 10)
+        s.text(px + 16, py + 100, 'Booked on the organiser’s own page', 11, t['muted'], mono=True)
     elif kind == 'fees':
         for i, (label, share) in enumerate([('First consultation', .28), ('Year one', .78), ('Year two', .6)]):
             yy = py + 30 + i * 24
@@ -481,10 +492,10 @@ def new_drawing(s, kind, px, py, pw):
         s.text(px + 156, py + 94, 'changed 3 days ago', 11, t['muted'], mono=True)
 
 
-def new_in_09(theme):
+def new_in_010(theme):
     t = THEMES[theme]
-    s = Svg(t, 792, f'New in {NEW_IN}: two listings side by side, the clinic fees guide, the statistics page, guides and free tools, how to join Findabis, and from 0.8.0 free consultation times and recent changes')
-    title(s, 48, 60, f'New in {NEW_IN}', 'Six new tools on the public server. Still read-only, still no login, still only what findabis.com shows.', 28)
+    s = Svg(t, 792, f'New in {NEW_IN}: UK events still to come, and from 0.9.0 two listings side by side, the clinic fees guide, the statistics page, guides and free tools and how to join Findabis')
+    title(s, 48, 60, f'New in {NEW_IN}', 'Two new tools for UK events, after the six of 0.9.0. Still read-only, still no login, still only what findabis.com shows.', 28)
     w, h = 376, 300
     for i, (kind, name, text, tools, tag) in enumerate(WHATS_NEW):
         x = 48 + (i % 3) * (w + 28)
@@ -496,7 +507,7 @@ def new_in_09(theme):
         assert len(wrap(text, 14, w - 40)) <= 4, name
         s.para(x + 20, y + 184, text, 14, w - 40, lh=19, fill=t['muted'])
         s.para(x + 20, y + 272, tools, 12, w - 40, lh=17, fill=t['teal_text'], mono=True)
-    s.text(48, 776, 'Facts side by side, never a verdict. Products are compared on the website only, for verified patients.', 13.5, t['muted'])
+    s.text(48, 776, 'Findabis runs no event and sells no ticket. Facts side by side, never a verdict; products are compared on the website only.', 13.5, t['muted'])
     return s
 
 
@@ -575,7 +586,7 @@ def business_connect(theme):
 
 
 IMAGES = {'how-it-works': how_it_works, 'connect-claude': connect_claude, 'pick-a-tool': pick_a_tool,
-          'example-answer': example_answer, 'what-it-sees': what_it_sees, 'new-in-0-9': new_in_09,
+          'example-answer': example_answer, 'what-it-sees': what_it_sees, 'new-in-0-10': new_in_010,
           'business-connect': business_connect}
 
 for name, fn in IMAGES.items():

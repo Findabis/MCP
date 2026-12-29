@@ -9,7 +9,7 @@
 <br/>
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-com.findabis%2Ffindabis-01c7a4?style=flat-square&labelColor=090909)](https://registry.modelcontextprotocol.io/)
-[![Read only](https://img.shields.io/badge/tools-31_read--only-01c7a4?style=flat-square&labelColor=090909)](#the-tools)
+[![Read only](https://img.shields.io/badge/tools-33_read--only-01c7a4?style=flat-square&labelColor=090909)](#the-tools)
 [![No login](https://img.shields.io/badge/login-not_needed-01c7a4?style=flat-square&labelColor=090909)](#what-it-can-and-cant-see)
 [![Licence](https://img.shields.io/badge/licence-MIT-01c7a4?style=flat-square&labelColor=090909)](LICENSE)
 
@@ -160,13 +160,17 @@ Your assistant should call `get_directory_facts` and answer with counts, a fee r
 
 Every answer links to the Findabis page it came from, so you can check a figure yourself. The server also reminds the assistant, on every connection, that Findabis is a directory and not medical advice.
 
-## New in 0.9.0
+## New in 0.10.0
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/new-in-0-9-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/new-in-0-9-light.svg">
-  <img alt="New in 0.9.0, six cards. Side by side: two clinics, pharmacies, strains, brands or suppliers as their comparison page states them, no winner named (compare_listings, find_comparisons). The clinic fees guide: every published fee, three years, reduced-fee schemes and fee changes (get_clinic_fees). The UK in numbers: the statistics page as tables, free to cite (get_statistics). Guides and free tools: the right page for a job (find_guides). Joining Findabis: how a business gets listed and how a patient becomes a creator (how_to_join). From 0.8.0: free consultation times and pages changed lately (find_appointments, whats_new)." src="assets/new-in-0-9-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/new-in-0-10-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/new-in-0-10-light.svg">
+  <img alt="New in 0.10.0, six cards. UK events, new: patient days, conferences and industry meetings still to come, soonest first, with who each is for, the day, the venue, the price and the organiser's page to book on (find_events, get_event). From 0.9.0: two listings side by side, no winner named (compare_listings, find_comparisons); the clinic fees guide (get_clinic_fees); the UK in numbers (get_statistics); guides and free tools (find_guides); joining Findabis (how_to_join)." src="assets/new-in-0-10-light.svg" width="100%">
 </picture>
+
+- **UK events.** `find_events` lists the UK medical cannabis events still to come, soonest first: patient days, clinical conferences and industry meetings, by words, audience, in person or online, or dates. `get_event` gives one in full: who may come, the address, times, every ticket and the organiser's own page to book on, with the date the facts were read. Findabis runs none of them and sells no ticket. `whats_new` also lists events added or changed.
+
+Added in 0.9.0:
 
 - **Two listings side by side.** `compare_listings` gives two clinics, pharmacies, strains, brands or suppliers as their Findabis comparison page states them: the difference in short, the fact tables, a few questions and the page to cite. `find_comparisons` says what a listing is best set beside. Facts only: no winner is named, and nothing is ranked.
 - **The clinic fees guide.** `get_clinic_fees` lists every clinic that publishes fees: each fee as stated, a first, second and third year, reduced-fee schemes (veterans, students, people on benefits) and recent fee changes, by nation and sorted on the fee you choose. Clinic fees only. The pharmacy charges for the medicine, and that is never included.
@@ -175,7 +179,7 @@ Every answer links to the Findabis page it came from, so you can check a figure 
 - **Joining Findabis.** `how_to_join` explains how a clinic, pharmacy, brand or supplier gets listed and what its workspace does, and how a patient becomes a creator: who can apply, the steps, the cost and the page to apply on. It applies for no one.
 - **A fourth prompt.** `compare_two` takes two names and sets them side by side.
 
-Added in 0.8.0, and new to this page: `find_appointments` gives the next free consultation times at up to six clinics and says whether new patients can book directly (booking stays on the clinic's page), and `whats_new` lists the pages added or changed in the last 1 to 30 days.
+Added in 0.8.0: `find_appointments` gives the next free consultation times at up to six clinics and says whether new patients can book directly (booking stays on the clinic's page), and `whats_new` lists the pages added or changed in the last 1 to 30 days.
 
 Products are not compared here. On the website a product comparison is for verified patients who are signed in, and this server never knows who is asking.
 
@@ -197,16 +201,17 @@ Products are not compared here. On the website a product comparison is for verif
 - *"When is the next free video consultation at a clinic near Leeds?"*
 - *"Is there a Findabis tool that writes a request for my medical records?"*
 - *"How do I become a creator on Findabis, and who can apply?"*
+- *"Are there any medical cannabis patient events in the UK in the next few months, and are they free?"*
 
 ## The tools
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/pick-a-tool-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/pick-a-tool-light.svg">
-  <img alt="The 31 tools as cards, each with the question it answers and what it returns: find_clinics, get_clinic, find_pharmacies, get_pharmacy, find_products, get_product, find_strains, get_strain, find_brands, get_brand, find_suppliers, get_supplier, find_creators, get_creator, find_articles, get_article, find_provider_articles, get_provider_article, compare_providers, compare_listings, find_comparisons, get_clinic_fees, find_appointments, search_directory, get_directory_facts, get_statistics, whats_new, get_travel_rules, explain_topic, find_guides and how_to_join, the six added in 0.9.0 marked New. Below them, the four prompts, the three guides and the listing addresses." src="assets/pick-a-tool-light.svg" width="100%">
+  <img alt="The 33 tools as cards, each with the question it answers and what it returns: find_clinics, get_clinic, find_pharmacies, get_pharmacy, find_products, get_product, find_strains, get_strain, find_brands, get_brand, find_suppliers, get_supplier, find_creators, get_creator, find_articles, get_article, find_provider_articles, get_provider_article, find_events, get_event, compare_providers, compare_listings, find_comparisons, get_clinic_fees, find_appointments, search_directory, get_directory_facts, get_statistics, whats_new, get_travel_rules, explain_topic, find_guides and how_to_join, the two added in 0.10.0 marked New. Below them, the four prompts, the three guides and the listing addresses." src="assets/pick-a-tool-light.svg" width="100%">
 </picture>
 
-There are 31, and they all just read:
+There are 33, and they all just read:
 
 | Tool | What it's for |
 |---|---|
@@ -228,6 +233,8 @@ There are 31, and they all just read:
 | `get_article` | One Findabis article as plain text, with byline, dates and page link |
 | `find_provider_articles` | Articles that clinics and pharmacies publish on their own websites (the MCP programme), each naming the business and linking its page to cite |
 | `get_provider_article` | One of those articles as plain text; the business's view, not Findabis's |
+| `find_events` | UK medical cannabis events still to come, soonest first, by words, audience, format or dates: who each is for, the day, the venue, the price and the organiser's booking page |
+| `get_event` | One event in full: what it is, who may come, the address, times, every ticket, the organiser and where to book. Says when an event is over. Findabis sells no ticket |
 | `compare_providers` | Two to six clinics side by side (fees, and a year-one cost for your own number of follow-ups and prescriptions), or two to six pharmacies (delivery, GPhC record) |
 | `compare_listings` | Two clinics, pharmacies, strains, brands or suppliers as their comparison page states them: the difference in short, the fact tables and the page to cite. No winner, and not products |
 | `find_comparisons` | What a listing is best set beside, or the pairs worth reading for a kind, each with its comparison page. Likeness in stated facts, never a ranking |
@@ -268,7 +275,7 @@ In Claude Code, copy a folder into `~/.claude/skills/`; in Claude.ai, upload it 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/what-it-sees-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/what-it-sees-light.svg">
-  <img alt="Two lists. It sees: public clinic, pharmacy, product, strain, brand, supplier and creator listings, the travel guide, cited explainers, the directory's counts, the comparison pages, the clinic fees guide, the statistics page, and the guides and free tools. It never sees or does: accounts, patients or personal data; stock, stockists or per-pharmacy prices; product comparisons, which are on the website for verified patients; booking, buying, applying or sending anything; ranking by sponsorship." src="assets/what-it-sees-light.svg" width="100%">
+  <img alt="Two lists. It sees: public clinic, pharmacy, product, strain, brand, supplier and creator listings, UK events to come, the travel guide, cited explainers, the directory's counts, the comparison pages, the clinic fees guide, the statistics page, and the guides and free tools. It never sees or does: accounts, patients or personal data; stock, stockists or per-pharmacy prices; product comparisons, which are on the website for verified patients; booking, buying, applying or sending anything; ranking by sponsorship." src="assets/what-it-sees-light.svg" width="100%">
 </picture>
 
 - It only sees public information: what's already on findabis.com, plus short explainers that cite their official sources. No accounts, no patients, no personal data — ever.
@@ -340,7 +347,7 @@ It runs inside the Findabis app and uses the app's own database and helpers, so 
 | [`src/server/mcp/publicServer.ts`](src/server/mcp/publicServer.ts) | Registers the tools with their read-only hints, the guides and the prompts |
 | [`src/server/mcp/prompts.ts`](src/server/mcp/prompts.ts) | The four prompts and what each asks the assistant to do |
 | [`src/server/mcp/instructions.ts`](src/server/mcp/instructions.ts) | The tool-routing guide every session gets after the disclaimer |
-| [`src/server/mcp/tools/public/`](src/server/mcp/tools/public) | The 31 tools and the shape of what they return |
+| [`src/server/mcp/tools/public/`](src/server/mcp/tools/public) | The 33 tools and the shape of what they return |
 | [`src/server/mcp/templates.ts`](src/server/mcp/templates.ts) | The listing addresses (`findabis://clinic/{slug}` and the rest), each read through its `get_` tool |
 | [`src/server/mcp/knowledge/`](src/server/mcp/knowledge) | The explainers `explain_topic` serves, with their sources |
 | [`src/server/mcp/disclaimer.ts`](src/server/mcp/disclaimer.ts) | The medical disclaimer every session gets |
